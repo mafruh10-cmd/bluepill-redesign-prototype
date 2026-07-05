@@ -1,0 +1,134 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BluePill Redesign — Foundation</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="components.css">
+</head><body>
+<div class="app">
+  <!-- ===== Persistent global shell ===== -->
+  <aside class="nav">
+    <div class="nav-brand"><span class="dot"></span>bluepill</div>
+    <div class="nav-cta"><button class="btn btn-primary btn-block btn-lg">+ New study</button></div>
+    <div class="nav-scroll">
+      <div class="nav-group">
+        <div class="nav-item is-active"><span class="ico">▦</span> Dashboard</div>
+        <div class="nav-item"><span class="ico">◎</span> Explore twins</div>
+        <div class="nav-item"><span class="ico">≣</span> My studies</div>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-label">Account</div>
+        <div class="nav-item"><span class="ico">⧉</span> Credits &amp; usage</div>
+        <div class="nav-item"><span class="ico">⚙</span> Settings</div>
+        <div class="nav-item"><span class="ico">?</span> Help &amp; guides</div>
+      </div>
+    </div>
+    <div class="actwidget">
+      <div class="top"><span class="micro">Getting started</span><span class="micro" style="color:var(--primary-hover)">40%</span></div>
+      <div class="progress"><i style="width:40%"></i></div>
+      <p class="hint" style="margin-top:8px">2 of 5 steps · run your first study</p>
+    </div>
+    <div class="upsell">
+      <h4>Talk to a strategist</h4>
+      <p>Unlock custom twins from your real customers + unlimited studies.</p>
+      <button class="btn btn-sm btn-block" style="background:#fff;color:var(--teal-700)">Book a demo →</button>
+    </div>
+    <div class="nav-foot between"><span class="hint">Mafruh · Saasfactor</span><span class="badge badge-teal">Free</span></div>
+  </aside>
+
+  <!-- ===== Content ===== -->
+  <div>
+    <div class="topbar">
+      <div class="searchbox">⌕ Search studies, twins, categories…</div>
+      <span style="flex:1"></span>
+      <button class="btn btn-secondary btn-sm">Book a demo</button>
+      <div style="width:32px;height:32px;border-radius:50%;background:var(--teal-100);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--teal-700);font-size:13px">MF</div>
+    </div>
+    <div class="content">
+      <div class="micro">Design foundation</div>
+      <h1 class="h1" style="margin:6px 0 4px">Components — Apollo craft · BluePill teal</h1>
+      <p class="muted" style="margin-bottom:28px">Epilogue type · neutral pro chrome · teal primary with a blue accent.</p>
+
+      <!-- Buttons -->
+      <div class="card card-pad" style="margin-bottom:20px">
+        <div class="micro" style="margin-bottom:14px">Buttons</div>
+        <div class="row" style="flex-wrap:wrap;align-items:center">
+          <button class="btn btn-primary">Run a free study</button>
+          <button class="btn btn-secondary">Save draft</button>
+          <button class="btn btn-ghost">Cancel</button>
+          <button class="btn btn-dark">Continue to review</button>
+          <button class="btn btn-ai">✦ Ask AI</button>
+          <button class="btn btn-primary" disabled>Disabled</button>
+        </div>
+      </div>
+
+      <!-- Chips with real states -->
+      <div class="card card-pad" style="margin-bottom:20px">
+        <div class="micro" style="margin-bottom:14px">Selectable chips — real states (fixes audit F-U1)</div>
+        <div class="row" style="flex-wrap:wrap">
+          <span class="chip is-selected"><span class="tick">✓</span> Cereal</span>
+          <span class="chip">Granola</span>
+          <span class="chip">Oats</span>
+          <span class="chip is-selected"><span class="tick">✓</span> Yogurt</span>
+          <span class="chip">Breakfast bars</span>
+          <span class="chip is-disabled">Milk &amp; dairy</span>
+        </div>
+      </div>
+
+      <!-- Inputs + explainer -->
+      <div class="row" style="margin-bottom:20px;align-items:stretch">
+        <div class="card card-pad" style="flex:1">
+          <div class="micro" style="margin-bottom:14px">Inputs &amp; explainers</div>
+          <div class="field">
+            <span class="label">Study goal
+              <span class="explain">?<span class="tip">Tell the twins what decision you're trying to make. Specific goals → sharper findings. e.g. "Will the new protein claim lift purchase intent?"</span></span>
+            </span>
+            <textarea class="textarea" placeholder="What do you want to learn from these consumers?"></textarea>
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <span class="label">Work email</span>
+            <input class="input is-error" value="not-an-email">
+            <span class="err">✕ Enter a valid work email so we can send your results.</span>
+          </div>
+        </div>
+        <div class="card card-pad" style="flex:1">
+          <div class="micro" style="margin-bottom:14px">Badges &amp; meters</div>
+          <div class="row" style="flex-wrap:wrap;margin-bottom:16px">
+            <span class="badge badge-teal">Free study</span>
+            <span class="badge badge-blue">Pay-as-you-go</span>
+            <span class="badge badge-green">Ready</span>
+            <span class="badge badge-amber">Draft</span>
+            <span class="badge badge-ai">✦ AI</span>
+            <span class="badge badge-new">New</span>
+          </div>
+          <div class="pill-meter mono">40 twins · $200 · ~15 min</div>
+          <div class="howto" style="margin-top:16px"><span class="dot">i</span><div><b>How pricing works:</b> each twin you select costs $5. Your first study is free — this meter always shows the live total before you pay.</div></div>
+        </div>
+      </div>
+
+      <!-- Stepper -->
+      <div class="card card-pad" style="margin-bottom:20px">
+        <div class="micro" style="margin-bottom:16px">Build-study stepper</div>
+        <div class="stepper">
+          <div class="step is-done"><span class="num">✓</span> Use case</div>
+          <div class="step-line is-done"></div>
+          <div class="step is-active"><span class="num">2</span> Audience</div>
+          <div class="step-line"></div>
+          <div class="step"><span class="num">3</span> Inputs</div>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="card" style="overflow:hidden">
+        <div class="card-pad between" style="padding-bottom:14px"><div class="micro">Recent studies</div><a href="#">View all</a></div>
+        <table class="table">
+          <thead><tr><th>Study</th><th>Use case</th><th>Twins</th><th>Status</th><th>Cost</th></tr></thead>
+          <tbody>
+            <tr><td><b style="color:var(--ink)">MorningField Protein Flakes</b></td><td>Packaging test</td><td class="mono">40</td><td><span class="badge badge-green">Ready</span></td><td class="mono">Free</td></tr>
+            <tr><td><b style="color:var(--ink)">Concept — Oat Clusters</b></td><td>Concept test</td><td class="mono">62</td><td><span class="badge badge-amber">Draft</span></td><td class="mono">$310</td></tr>
+            <tr><td><b style="color:var(--ink)">Yogurt bar pricing chat</b></td><td>Chat</td><td class="mono">28</td><td><span class="badge badge-blue">Processing</span></td><td class="mono">$140</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+</body></html>

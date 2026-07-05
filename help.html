@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BluePill — Help &amp; guides</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="components.css">
+<style>
+  .helpwrap{max-width:840px}
+  .guides{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .gcard{padding:18px;display:flex;gap:13px;align-items:flex-start}
+  .gcard .ic{font-size:22px;flex:none}
+  .faq details{border:1px solid var(--line);border-radius:var(--r-md);padding:2px 16px;margin-bottom:10px;background:var(--surface)}
+  .faq summary{cursor:pointer;font-weight:var(--w-semi);color:var(--ink);padding:14px 0;list-style:none}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::before{content:"＋";color:var(--primary-hover);font-weight:var(--w-bold);margin-right:10px}
+  .faq details[open] summary::before{content:"－"}
+  .faq p{padding:0 0 14px;color:var(--ink-2);font-size:var(--fs-sm);line-height:21px}
+  @media(max-width:760px){.guides{grid-template-columns:1fr}}
+</style></head>
+<body>
+<div id="app"></div>
+<script src="data.js"></script><script src="shell.js"></script>
+<script>
+const guides = [
+  ['📦','Run a packaging test','Upload front/side/back + a lifestyle shot and see how your pack reads on shelf.','build.html?uc=packaging'],
+  ['💡','Run a concept test','Validate a new product or claim before you build it — appeal, believability, gaps.','build.html?uc=concept'],
+  ['💬','Chat with twins','Interview your audience live and probe the “why” behind their choices.','build.html?uc=chat'],
+  ['📊','Run a survey','Rate, rank and explain across hundreds of twins at once.','build.html?uc=survey'],
+].map(([ic,h,p,href])=>`<a class="card card-hover gcard" href="${href}" style="text-decoration:none">
+   <span class="ic">${ic}</span><div><div class="h3">${h}</div><p class="hint" style="margin-top:4px">${p}</p></div></a>`).join('');
+
+const faqs = [
+  ['How much does a study cost?','Your first study is free. After that it’s a flat <b>$5 per twin</b> — that’s the whole cost of a full 1-to-1 interview with each twin, scored, benchmarked and written up. You always see the total before you run or pay anything.'],
+  ['What exactly is a “twin”?','A twin is one AI consumer modeled on a real person from our 1,000-consumer breakfast study. Each twin has its own demographics, habits, brands and attitudes — you can open any twin’s profile from <a href="explore.html">Explore twins</a>.'],
+  ['How long does a study take?','Most studies finish in about 12–15 minutes. You can safely close the tab — we email you the moment it’s ready. Larger runs and live chats can take a few minutes longer.'],
+  ['What happens if a study fails?','If a run can’t be rendered, we mark it <b>Needs attention</b> (never a false “Ready”), refund all its twins to your credits automatically, and let you retry for free. You’re never charged for output you can’t see.'],
+  ['Can I get twins built from my own customers?','Yes — that’s Enterprise. We build custom twins from your real buyers, across any category, with unlimited studies and a dedicated strategist. <a href="pricing.html">Book a demo with Anit →</a>'],
+].map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
+
+const page = `<div class="content"><div class="helpwrap">
+  <div class="micro">Help &amp; guides</div>
+  <h1 class="h1" style="margin:6px 0 4px">How can we help?</h1>
+  <p class="muted" style="margin-bottom:20px">Guides for each study type, answers to common questions, and a real human when you need one.</p>
+
+  <span class="micro">Start a study</span>
+  <div class="guides" style="margin:10px 0 24px">${guides}</div>
+
+  <span class="micro">Frequently asked</span>
+  <div class="faq" style="margin-top:10px">${faqs}</div>
+
+  <div class="card card-pad" style="margin-top:8px;display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+    <div style="flex:1;min-width:220px"><div class="h3">Still stuck?</div><p class="muted" style="margin-top:4px">A strategist can walk your study through with you and confirm the output before you spend a credit.</p></div>
+    <a class="btn btn-secondary" href="mailto:help@blue-pill.ai">Email support</a>
+    <a class="btn btn-primary" href="pricing.html">Book a call →</a>
+  </div>
+</div></div>`;
+BPShell.mount({active:'help', page});
+</script>
+</body></html>

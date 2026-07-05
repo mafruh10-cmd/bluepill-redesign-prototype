@@ -1,0 +1,179 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BluePill — Chat study report</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="components.css">
+<style>
+  .studywrap{display:grid;grid-template-columns:1fr 300px;gap:24px;align-items:start}
+  .thread{display:flex;flex-direction:column;gap:22px;padding:4px 2px 8px}
+  /* user question — dark bubble, high contrast */
+  .qrow{display:flex;justify-content:flex-end;gap:10px}
+  .qrow .qbub{background:var(--ink);color:#fff;padding:12px 15px;border-radius:14px;border-bottom-right-radius:4px;font-size:var(--fs-body);line-height:22px;max-width:82%}
+  .qrow .av{width:32px;height:32px;border-radius:50%;flex:none;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+  /* twin / answer block */
+  .arow{display:flex;gap:12px}
+  .arow .av{width:32px;height:32px;border-radius:50%;flex:none;background:var(--teal-100);display:flex;align-items:center;justify-content:center;font-size:16px}
+  .acard{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:14px;border-bottom-left-radius:4px;padding:18px 20px;min-width:0}
+  /* execution plan — collapsed by default (our fix), transparent when opened */
+  .plan{border:1px solid var(--line-2);border-radius:10px;background:var(--surface-2);margin-bottom:14px;font-size:var(--fs-sm)}
+  .plan summary{list-style:none;cursor:pointer;padding:9px 13px;display:flex;align-items:center;gap:8px;color:var(--ink-2);font-weight:var(--w-semi)}
+  .plan summary::-webkit-details-marker{display:none}
+  .plan summary .chev{margin-left:auto;color:var(--ink-4);transition:.15s}
+  .plan[open] summary .chev{transform:rotate(180deg)}
+  .plan ol{margin:0;padding:2px 16px 12px 40px;color:var(--ink-3);display:flex;flex-direction:column;gap:6px}
+  .plan .ck{color:var(--primary-hover)}
+  .clarify-opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .clarify-opts .chip{pointer-events:none}
+  .clarify-opts .chip.on{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+  .ans-head{font-size:19px;line-height:26px;font-weight:var(--w-x);letter-spacing:-.01em;color:var(--ink);margin-bottom:10px}
+  .lead{background:var(--teal-50);border-left:3px solid var(--primary);border-radius:0 10px 10px 0;padding:12px 15px;font-size:15px;line-height:23px;color:var(--ink);margin-bottom:18px;max-width:70ch}
+  .lead b{color:var(--primary-hover)}
+  /* ranked trigger cards */
+  .trig{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+  .trig-top{display:flex;align-items:center;gap:11px;margin-bottom:9px}
+  .rankn{width:26px;height:26px;border-radius:8px;background:var(--ink);color:#fff;font-weight:var(--w-bold);font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
+  .trig-title{font-weight:var(--w-bold);color:var(--ink);font-size:15px;flex:1;min-width:0}
+  .statpill{font-size:12px;font-weight:var(--w-bold);color:var(--primary-hover);background:var(--teal-50);border-radius:var(--r-pill);padding:3px 10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .trig-bar{height:6px;border-radius:var(--r-pill);background:var(--line);overflow:hidden;margin-bottom:10px}
+  .trig-bar>i{display:block;height:100%;border-radius:var(--r-pill);background:linear-gradient(90deg,var(--teal-400),var(--teal-600))}
+  .trig-body{font-size:var(--fs-sm);line-height:21px;color:var(--ink-2);max-width:72ch}
+  .trig-q{border-left:2px solid var(--teal-200);margin:9px 0 0;padding:3px 0 3px 12px;color:var(--ink-3);font-style:italic;font-size:13px;line-height:19px}
+  /* progressive disclosure for secondary + counter */
+  .more{border:1px solid var(--line-2);border-radius:10px;margin:6px 0 14px}
+  .more summary{list-style:none;cursor:pointer;padding:11px 14px;font-weight:var(--w-semi);font-size:var(--fs-sm);color:var(--ink-2);display:flex;align-items:center;gap:8px}
+  .more summary::-webkit-details-marker{display:none}
+  .more summary .chev{margin-left:auto;color:var(--ink-4);transition:.15s}
+  .more[open] summary .chev{transform:rotate(180deg)}
+  .more .inner{padding:2px 16px 14px}
+  .subfind{padding:8px 0;border-top:1px solid var(--line-2)}
+  .subfind:first-child{border-top:0}
+  .subfind b{color:var(--ink)} .subfind p{font-size:var(--fs-sm);line-height:20px;color:var(--ink-3);margin-top:2px}
+  .counter{background:var(--surface-2);border-radius:10px;padding:12px 15px;font-size:var(--fs-sm);line-height:21px;color:var(--ink-2);margin-bottom:14px}
+  .counter .micro{display:block;margin-bottom:5px}
+  .implication{background:linear-gradient(150deg,#04241f,#0a3b33);border-radius:12px;padding:15px 17px;color:#eafffb;font-size:15px;line-height:23px}
+  .implication .micro{display:block;color:#8fe6d4;margin-bottom:6px}
+  .implication b{color:#fff}
+  .answered-by{display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line-2);font-size:12px;color:var(--ink-3)}
+  .av-stack{display:flex}
+  .av-stack span{width:21px;height:21px;border-radius:50%;background:var(--teal-100);display:flex;align-items:center;justify-content:center;font-size:11px;margin-left:-6px;border:1.5px solid #fff}
+  .av-stack span:first-child{margin-left:0}
+  .answered-by b{color:var(--ink-2)} .answered-by a{margin-left:auto}
+  .composer{position:sticky;bottom:0;background:var(--surface-2);padding-top:12px;margin-top:6px}
+  .cbar{display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:8px 8px 8px 14px;box-shadow:var(--sh-1)}
+  .cbar input{border:0;flex:1;font-family:var(--font);font-size:var(--fs-body);outline:none;background:transparent;color:var(--ink)}
+  .rail{position:sticky;top:88px;display:flex;flex-direction:column;gap:16px}
+  .qstep{display:flex;align-items:center;gap:8px;font-size:var(--fs-sm);color:var(--ink-2);padding:5px 0}
+  .qstep .n{width:20px;height:20px;border-radius:50%;background:var(--teal-100);color:var(--primary-hover);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+  @media(max-width:900px){.studywrap{grid-template-columns:1fr}.rail{position:static}}
+</style></head>
+<body>
+<div id="app"></div>
+<script src="data.js"></script><script src="shell.js"></script>
+<script>
+const params=new URLSearchParams(location.search);
+const st = BP.studies.find(s=>s.id===params.get('id')) ||
+           {name: params.get('name')||'Low-Sugar family switch', cat: params.get('cat')||'Yogurt',
+            profile: params.get('profile')||'Low-Sugar Parents', twins:+(params.get('twins')||28), uc:'chat'};
+const F = BP.flows.chat;
+const turns = F.turns || [];
+const used = turns.filter(t=>t.role==='answer').length; // queries consumed
+const MAXQ = 3;
+const FACES = ['👩🏽','🧔🏻','👩🏼','🧑🏾','👨🏻'];
+function miniStack(n){ let s=''; for(let i=0;i<n;i++) s+=`<span>${FACES[i%FACES.length]}</span>`;
+  return s + (st.twins>n?`<span style="background:var(--surface-3);color:var(--ink-3);font-size:9px">+${st.twins-n}</span>`:''); }
+
+/* ---- render one execution plan (collapsed by default) ---- */
+function planHTML(steps){
+  if(!steps||!steps.length) return '';
+  return `<details class="plan"><summary>${UI.ic('check',15,'ck')} Completed ${steps.length} steps · view how this was answered <span class="chev">${UI.ic('chevronDown',15)}</span></summary>
+    <ol>${steps.map(s=>`<li>${s}</li>`).join('')}</ol></details>`;
+}
+/* ---- one ranked trigger ---- */
+function trigHTML(t){
+  return `<div class="trig">
+    <div class="trig-top"><span class="rankn">${t.rank}</span><span class="trig-title">${t.title}</span><span class="statpill">${t.stat}</span></div>
+    <div class="trig-bar"><i style="width:${t.pct}%"></i></div>
+    <p class="trig-body">${t.body}</p>
+    ${(t.quotes||[]).map(q=>`<p class="trig-q">${q}</p>`).join('')}
+  </div>`;
+}
+/* ---- a full analytical answer turn ---- */
+function answerHTML(turn){
+  const sec = (turn.secondary&&turn.secondary.length)
+    ? `<details class="more"><summary>${UI.ic('plus',14)} ${turn.secondary.length} more factors worth noting <span class="chev">${UI.ic('chevronDown',14)}</span></summary>
+        <div class="inner">${turn.secondary.map(s=>`<div class="subfind"><b>${s.title}</b><p>${s.body}</p></div>`).join('')}</div></details>` : '';
+  const counter = turn.counter
+    ? `<div class="counter"><span class="micro">${UI.ic('info',13)} The counter-view</span>${turn.counter}${turn.counterQuote?`<p class="trig-q" style="margin-top:8px">${turn.counterQuote}</p>`:''}</div>` : '';
+  return `<div class="acard">
+    ${planHTML(turn.plan)}
+    <h3 class="ans-head">${turn.heading}</h3>
+    <div class="lead">${turn.lead}</div>
+    ${(turn.triggers||[]).map(trigHTML).join('')}
+    ${sec}
+    ${counter}
+    <div class="implication"><span class="micro">${UI.ic('target',13)} Strategic implication</span>${turn.implication}</div>
+    <div class="answered-by"><span class="av-stack">${miniStack(5)}</span> Synthesised from all <b>${st.twins} ${st.profile}</b>, each interviewed individually · <a href="explore.html">see individuals →</a></div>
+  </div>`;
+}
+/* ---- clarifying turn ---- */
+function clarifyHTML(turn){
+  return `<div class="acard" style="border-bottom-left-radius:4px">
+    <p style="font-size:15px;line-height:23px;color:var(--ink-2)">${turn.a}</p>
+    <div class="clarify-opts">${turn.options.map((o,i)=>`<span class="chip ${i===turn.options.length-1?'on':''}">${o}</span>`).join('')}</div>
+  </div>`;
+}
+function turnHTML(turn){
+  return `<div class="qrow"><div class="qbub">${turn.q}</div><div class="av">MF</div></div>
+    <div class="arow"><div class="av">🥄</div>${turn.role==='answer'?answerHTML(turn):clarifyHTML(turn)}</div>`;
+}
+function railHTML(){
+  return `
+    <div class="card card-pad">
+      <span class="micro">Panel interviewed</span>
+      <div class="row" style="gap:11px;align-items:center;margin:10px 0 4px">
+        <div style="width:42px;height:42px;border-radius:11px;background:var(--teal-50);display:flex;align-items:center;justify-content:center;font-size:20px">🥄</div>
+        <div><div class="h3">${st.twins} ${st.profile}</div><div class="hint">${st.cat} · chat study</div></div>
+      </div>
+      <p class="hint">Every answer is the <b>aggregated voice of all ${st.twins}</b> — each interviewed individually, with the panel breakdown behind it.</p>
+      <div class="divider" style="margin:13px 0"></div>
+      <div class="between"><span class="micro">Questions asked</span><span class="badge badge-teal mono">${used} of ${MAXQ}</span></div>
+      <div style="margin-top:10px">${turns.map((t,i)=>`<div class="qstep"><span class="n">${i+1}</span><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t.q}</span></div>`).join('')}</div>
+      <p class="hint" style="margin-top:10px">A query is only counted when an answer is <b>delivered</b>. If one fails, it’s refunded — never burned.</p>
+    </div>
+    <a class="card card-pad" href="pricing.html" style="display:block;text-decoration:none;background:linear-gradient(160deg,#04241f,#0a3b33);border:0">
+      <div class="h3" style="color:#fff">Need the full panel on tap?</div>
+      <p class="hint" style="color:#9fded2;margin:6px 0 12px">Enterprise gives unlimited chat studies with twins built from your own customers.</p>
+      <span class="btn btn-primary btn-block">Book a demo with Anit →</span>
+    </a>`;
+}
+function render(){
+  const exhausted = used>=MAXQ;
+  const page = `<div class="content">
+    <div class="between" style="align-items:flex-start;margin-bottom:6px">
+      <div>
+        <div class="micro">Chat study · report</div>
+        <h1 class="h1" style="margin:6px 0 8px">${st.name}</h1>
+        <div class="row" style="gap:8px"><span class="badge badge-green"><span class="sdot" style="background:var(--success)"></span>Complete</span><span class="badge badge-teal">${st.twins} twins</span><span class="badge badge-blue">${st.cat} › ${st.profile}</span><span class="badge badge-teal mono">${used} of ${MAXQ} queries</span></div>
+      </div>
+      <div class="row" style="gap:8px"><button class="btn btn-secondary btn-sm">${UI.ic('file',15)} Export PDF</button><button class="btn btn-secondary btn-sm">${UI.ic('arrowRight',15)} Share</button><a class="btn btn-primary btn-sm" href="build.html">Run another study</a></div>
+    </div>
+    <div class="studywrap" style="margin-top:14px">
+      <div>
+        <div class="thread">${turns.map(turnHTML).join('')}</div>
+        <div class="composer">
+          <div class="cbar">
+            <input id="ta" placeholder="${exhausted?'You’ve used all '+MAXQ+' queries for this study — add more to keep asking…':'Ask your '+st.twins+' twins anything…'}" ${exhausted?'disabled':''}>
+            <button class="btn btn-primary" onclick="${exhausted?"location.href='pricing.html'":"location.href='pricing.html'"}">${exhausted?'Add queries':'Send'}</button>
+          </div>
+          ${exhausted?`<p class="hint" style="margin-top:8px;text-align:center">You’ve used all your chat queries for this study. <a href="pricing.html">Add more →</a></p>`:''}
+        </div>
+      </div>
+      <div class="rail">${railHTML()}</div>
+    </div>
+  </div>`;
+  BPShell.mount({active:'studies',
+    crumbs:[{label:'My studies',href:'studies.html'},{label:st.name,href:'studies.html'},{label:'Chat report'}],
+    page});
+}
+render();
+</script>
+</body></html>

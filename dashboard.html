@@ -1,0 +1,107 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BluePill — Dashboard</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="components.css">
+<style>
+  .dashgrid{display:grid;grid-template-columns:1fr 300px;gap:24px;align-items:start}
+  .studyrow{display:flex;align-items:center;gap:14px;padding:14px 16px;border-bottom:1px solid var(--line-2)}
+  .studyrow:last-child{border-bottom:0}
+  .studyrow:hover{background:var(--surface-3)}
+  .thumb{width:44px;height:44px;border-radius:10px;background:var(--teal-50);display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+  .explore-mini{display:flex;gap:10px;flex-wrap:wrap}
+  .side .card{margin-bottom:16px}
+  .checkitem{display:flex;gap:10px;align-items:center;padding:8px 0;font-size:var(--fs-sm)}
+  .checkitem .box{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;font-size:11px}
+  .checkitem.done .box{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+  .checkitem.done span{color:var(--ink-3);text-decoration:line-through}
+</style></head>
+<body>
+<div id="app"></div>
+<script src="data.js"></script><script src="shell.js"></script>
+<script>
+const uc=k=>BP.useCases.find(u=>u.key===k);
+function badge(s){const m=BP.statusMeta[s];return `<span class="badge ${m.badge}"><span class="sdot" style="background:${m.dot}"></span>${m.label}</span>`;}
+function link(st){const m=BP.statusMeta[st.status];return `${m.to}?id=${st.id}&uc=${st.uc}`;}
+
+function studyRow(st){
+  const u=uc(st.uc);
+  const cta = st.status==='draft'
+    ? `<a class="btn btn-primary btn-sm" href="build.html?id=${st.id}">Resume →</a>`
+    : `<span style="color:var(--ink-4)">→</span>`;
+  return `<a class="studyrow" href="${link(st)}" style="text-decoration:none">
+    <div class="thumb">${st.icon}</div>
+    <div style="flex:1;min-width:0"><div class="h3">${st.name}</div>
+      <div class="hint">${u.name} · ${st.cat} › ${st.profile} · ${st.twins} twins</div>
+      ${st.note?`<div class="hint" style="color:var(--ink-4);font-size:12px;margin-top:3px">${st.note}</div>`:''}</div>
+    ${badge(st.status)}<span class="hint mono">${st.cost}</span>${cta}</a>`;
+}
+
+const prio = {running:0, failed:1, ready:2};
+const active = BP.studies.filter(s=>['running','failed','ready'].includes(s.status))
+  .sort((a,b)=>prio[a.status]-prio[b.status]).slice(0,4);
+const drafts = BP.studies.filter(s=>s.status==='draft');
+const usedCats = [...new Set(BP.studies.map(s=>s.cat))];
+
+const page = `<div class="content">
+  <div class="between" style="margin-bottom:22px">
+    <div><div class="micro">Dashboard</div><h1 class="h1" style="margin-top:6px">Welcome back, Mafruh 👋</h1></div>
+    <a class="btn btn-primary btn-lg" href="build.html">+ New study</a>
+  </div>
+
+  <div class="dashgrid">
+    <div>
+      <!-- recent & in progress -->
+      <div class="card" style="overflow:hidden;margin-bottom:20px">
+        <div class="card-pad between" style="padding-bottom:12px"><span class="micro">Recent &amp; in progress</span><a href="studies.html">View all studies →</a></div>
+        ${active.map(studyRow).join('')}
+      </div>
+
+      <!-- drafts -->
+      <div class="card" style="overflow:hidden;margin-bottom:20px">
+        <div class="card-pad between" style="padding-bottom:12px">
+          <span class="micro">Drafts · pick up where you left off <span class="explain">?<span class="tip">Studies you started but didn’t finish. Nothing was charged — resume any time and your setup is saved.</span></span></span>
+        </div>
+        ${drafts.map(studyRow).join('')}
+      </div>
+
+      <!-- keep exploring -->
+      <div class="card card-pad">
+        <span class="micro">Keep exploring</span>
+        <p class="muted" style="margin:6px 0 14px">You’ve run studies in <b style="color:var(--ink)">${usedCats.slice(0,2).join('</b> and <b style="color:var(--ink)">')}</b>. Meet the consumers in the categories you haven’t tried.</p>
+        <div class="explore-mini" id="exp"></div>
+      </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="side">
+      <div class="card card-pad">
+        <div class="between"><span class="micro">Getting started</span><span class="badge badge-teal">2 / 5</span></div>
+        <div class="progress" style="margin:12px 0 6px"><i style="width:40%"></i></div>
+        <div class="checkitem done"><span class="box">✓</span><span>Create your account</span></div>
+        <div class="checkitem done"><span class="box">✓</span><span>Run your first study</span></div>
+        <div class="checkitem"><span class="box"></span><span>Explore a 2nd category</span></div>
+        <div class="checkitem"><span class="box"></span><span>Share a report</span></div>
+        <div class="checkitem"><span class="box"></span><span>Talk to a strategist</span></div>
+      </div>
+
+      <a class="card card-pad" href="account.html#usage" style="display:block;text-decoration:none">
+        <span class="micro">Your plan</span>
+        <div class="between" style="margin:10px 0"><span class="h3">Free</span><span class="badge badge-green">$310 credits</span></div>
+        <p class="hint">$310 refunded from a failed run is ready to spend. $5/twin after your free study.</p>
+        <span class="btn btn-secondary btn-block" style="margin-top:12px">Plan &amp; usage →</span>
+      </a>
+
+      <a class="card card-pad" href="pricing.html" style="display:block;text-decoration:none;background:linear-gradient(160deg,#04241f,#0a3b33);border:0">
+        <div class="h3" style="color:#fff">Ready for your own twins?</div>
+        <p class="hint" style="color:#9fded2;margin:6px 0 12px">Custom audiences from your real customers, unlimited studies, a dedicated strategist.</p>
+        <span class="btn btn-primary btn-block">Book a demo with Anit →</span>
+      </a>
+    </div>
+  </div>
+</div>`;
+BPShell.mount({active:'dashboard', page});
+document.getElementById('exp').innerHTML = BP.categories.filter(c=>!usedCats.includes(c.name))
+  .map(c=>{const t=BP.twins.find(x=>x.cat===c.name);return `<a class="chip" href="${t?'twin.html?id='+t.id:'explore.html'}" style="text-decoration:none">${c.icon} ${c.name} · ${c.twins}</a>`;}).join('')
+  || BP.categories.slice(0,4).map(c=>`<a class="chip" href="explore.html" style="text-decoration:none">${c.icon} ${c.name}</a>`).join('');
+</script>
+</body></html>

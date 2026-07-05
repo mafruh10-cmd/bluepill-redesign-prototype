@@ -1,0 +1,235 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BluePill — Pricing &amp; Enterprise</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="components.css">
+<style>
+  svg.ic{vertical-align:middle;flex:none}
+  .content.pricing{max-width:960px}
+  .sec{margin-bottom:44px}
+  .sec-h{text-align:center;max-width:560px;margin:0 auto 20px}
+  .sec-h .micro{display:block;margin-bottom:6px}
+  .sec-h h2{font-size:25px;font-weight:var(--w-x);color:var(--ink);letter-spacing:-.01em}
+  .sec-h p{color:var(--ink-3);margin-top:8px}
+
+  /* Hero */
+  .phero{position:relative;text-align:center;padding:40px 24px 34px;border-radius:var(--r-xl);overflow:hidden;
+    background:radial-gradient(120% 120% at 50% -10%, var(--teal-50), #fff 60%);border:1px solid var(--line-2)}
+  .phero h1{font-size:38px;line-height:44px;font-weight:var(--w-x);letter-spacing:-.02em;color:var(--ink);max-width:640px;margin:0 auto}
+  .phero .sub{color:var(--ink-2);margin:14px auto 22px;font-size:17px;max-width:520px;line-height:25px}
+  .phero .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .herologos{display:flex;gap:8px 22px;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:26px;opacity:.85}
+  .herologos .lg{font-weight:var(--w-x);font-size:14px;color:var(--ink-3);letter-spacing:-.01em}
+  .herologos .pl{font-size:12px;color:var(--ink-4);width:100%;margin-bottom:2px}
+
+  /* Compare table (ROI visual) */
+  .compare{border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;background:var(--surface)}
+  .cmp-row{display:grid;grid-template-columns:1.3fr 1fr 1fr;align-items:center}
+  .cmp-row+.cmp-row{border-top:1px solid var(--line-2)}
+  .cmp-row.head{background:var(--surface-2);font-size:var(--fs-micro);text-transform:uppercase;letter-spacing:var(--tracking-micro);color:var(--ink-4);font-weight:var(--w-semi)}
+  .cmp-row>span{padding:14px 18px}
+  .cmp-k{display:flex;align-items:center;gap:9px;font-weight:var(--w-semi);color:var(--ink);font-size:var(--fs-sm)}
+  .cmp-k svg{color:var(--ink-4)}
+  .cmp-trad{color:var(--ink-4);text-decoration:line-through;font-size:var(--fs-sm)}
+  .cmp-bp{background:var(--teal-50);color:var(--ink);font-weight:var(--w-x);font-size:16px;height:100%;display:flex;align-items:center}
+  .cmp-row.head .cmp-bp{color:var(--teal-700);font-weight:var(--w-semi);font-size:var(--fs-micro)}
+
+  /* Pricing overview — 3 paths */
+  .paths{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .path{padding:22px;display:flex;flex-direction:column;position:relative}
+  .path.hi{border-color:var(--primary);box-shadow:0 0 0 2px var(--teal-200)}
+  .path .ictile{width:40px;height:40px;border-radius:11px;background:var(--teal-50);color:var(--primary-hover);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+  .path.hi .ictile{background:var(--primary);color:var(--on-primary)}
+  .path .amt{font-size:26px;font-weight:var(--w-x);color:var(--ink);letter-spacing:-.02em}
+  .path .amt small{font-size:14px;color:var(--ink-3);font-weight:var(--w-semi)}
+  .path .one{color:var(--ink-3);font-size:var(--fs-sm);margin:4px 0 16px;flex:1}
+
+  /* Tiers */
+  .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch}
+  .tier{padding:24px;display:flex;flex-direction:column;position:relative}
+  .tier.best{border-color:var(--primary);box-shadow:0 0 0 2px var(--teal-200)}
+  .tier .ictile{width:42px;height:42px;border-radius:11px;background:var(--teal-50);color:var(--primary-hover);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+  .tier.best .ictile{background:var(--primary);color:var(--on-primary)}
+  .tier .amt{font-size:32px;font-weight:var(--w-x);color:var(--ink);letter-spacing:-.02em}
+  .tier .amt small{font-size:15px;color:var(--ink-3);font-weight:var(--w-semi)}
+  .tval{margin-top:6px;color:var(--primary-hover);font-weight:var(--w-semi);font-size:var(--fs-sm)}
+  .tfeat{list-style:none;padding:0;margin:16px 0 20px;display:flex;flex-direction:column;gap:9px;flex:1}
+  .tfeat li{font-size:var(--fs-sm);color:var(--ink-2);display:flex;gap:9px;align-items:flex-start}
+  .tfeat li svg{color:var(--primary);flex:none;margin-top:2px}
+  .beststrip{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--primary);color:var(--on-primary);
+    font-size:11px;font-weight:var(--w-bold);padding:4px 12px;border-radius:var(--r-pill);text-transform:uppercase;letter-spacing:.04em}
+
+  /* Proof */
+  .statrow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+  .statcell{text-align:center;padding:18px}
+  .statcell .n{font-size:24px;font-weight:var(--w-x);color:var(--ink)}
+  .quotes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+  .quote{padding:20px}
+  .quote p{font-size:15px;line-height:23px;color:var(--ink);font-style:italic}
+  .quote .who{margin-top:12px;display:flex;align-items:center;gap:8px}
+  .quote .av{width:30px;height:30px;border-radius:50%;background:var(--teal-100);color:var(--teal-700);display:flex;align-items:center;justify-content:center;font-weight:var(--w-bold);font-size:12px;flex:none}
+
+  /* Progressive disclosure */
+  .disclose{border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);margin-bottom:12px;overflow:hidden}
+  .disclose summary{cursor:pointer;padding:16px 20px;font-weight:var(--w-semi);color:var(--ink);display:flex;align-items:center;gap:10px;list-style:none;font-size:15px}
+  .disclose summary::-webkit-details-marker{display:none}
+  .disclose summary .chev{margin-left:auto;color:var(--ink-4);transition:transform .2s}
+  .disclose[open] summary .chev{transform:rotate(180deg)}
+  .disclose[open] summary{border-bottom:1px solid var(--line-2)}
+  .disclose .body{padding:18px 20px}
+  .ladder{width:100%;border-collapse:collapse}
+  .ladder th{font-size:var(--fs-micro);text-transform:uppercase;letter-spacing:var(--tracking-micro);color:var(--ink-4);font-weight:var(--w-semi);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .ladder th.ent{color:var(--teal-700)}
+  .ladder td{padding:11px 12px;border-bottom:1px solid var(--line-2);font-size:var(--fs-sm);color:var(--ink-2)}
+  .ladder td.ent{background:var(--teal-50);color:var(--teal-800);font-weight:var(--w-semi)}
+  .ladder td.feat{font-weight:var(--w-semi);color:var(--ink)}
+  .steps4{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .step4{display:flex;gap:12px}
+  .step4 .num{width:28px;height:28px;border-radius:9px;background:var(--teal-50);color:var(--primary-hover);font-weight:var(--w-bold);display:flex;align-items:center;justify-content:center;flex:none}
+  .faqitem{padding:14px 0;border-bottom:1px solid var(--line-2)}
+  .faqitem:last-child{border-bottom:0}
+  .faqitem .q{font-weight:var(--w-semi);color:var(--ink);font-size:var(--fs-sm);display:flex;gap:9px;align-items:center}
+  .faqitem .a{color:var(--ink-2);font-size:var(--fs-sm);line-height:21px;margin:6px 0 0 27px}
+
+  /* Demo band */
+  .demoband{background:linear-gradient(140deg,#04241f,#0a3b33);color:#d9fff7;border-radius:var(--r-xl);padding:44px;text-align:center;position:relative;overflow:hidden}
+  .demoband h2{color:#fff;font-size:28px;font-weight:var(--w-x);margin-bottom:10px}
+  .demoband .pill{background:rgba(255,255,255,.14);color:#d9fff7}
+  @media(max-width:860px){.paths,.tiers,.statrow,.quotes,.steps4{grid-template-columns:1fr 1fr}.cmp-row{grid-template-columns:1.2fr 1fr 1fr}}
+  @media(max-width:560px){.paths,.tiers,.statrow,.quotes,.steps4{grid-template-columns:1fr}}
+</style></head>
+<body>
+<div id="app"></div>
+<script src="data.js"></script><script src="shell.js"></script>
+<script>
+const CMPIC=['clock','dollar','users','checkCircle'];
+const PATHIC={free:'star',payg:'tag',ent:'shield'};
+
+/* ---- ROI compare (critical, always visible) ---- */
+const compare = `<div class="compare">
+  <div class="cmp-row head"><span class="cmp-k">Metric</span><span class="cmp-trad" style="text-decoration:none;color:var(--ink-4)">Traditional research</span><span class="cmp-bp">BluePill</span></div>
+  ${BP.vsTraditional.map((r,i)=>`<div class="cmp-row">
+    <span class="cmp-k">${UI.ic(CMPIC[i],15)} ${r.k}</span>
+    <span class="cmp-trad">${r.trad}</span>
+    <span class="cmp-bp">${r.bp}</span></div>`).join('')}
+</div>`;
+
+/* ---- three pricing paths (critical, always visible) ---- */
+const paths = `<div class="paths">
+  <div class="card path">
+    <div class="ictile">${UI.ic('star',20)}</div>
+    <span class="micro">Free</span>
+    <div class="amt">$0</div>
+    <p class="one">Your first study, full report — no card, no catch.</p>
+    <a class="btn btn-secondary btn-block" href="signup.html">Start free →</a>
+  </div>
+  <div class="card path">
+    <div class="ictile">${UI.ic('tag',20)}</div>
+    <span class="micro">Pay-as-you-go</span>
+    <div class="amt">$5 <small>/ twin</small></div>
+    <p class="one">No subscription. Pay only for the twins you run.</p>
+    <a class="btn btn-secondary btn-block" href="build.html">Run a study →</a>
+  </div>
+  <div class="card path hi">
+    <div class="ictile">${UI.ic('shield',20)}</div>
+    <span class="micro">Enterprise</span>
+    <div class="amt">From $20K <small>/ yr</small></div>
+    <p class="one">Your own twins, any category, unlimited studies + a strategist.</p>
+    <a class="btn btn-primary btn-block" href="#demo">Book a demo →</a>
+  </div>
+</div>`;
+
+/* ---- enterprise tiers ---- */
+const tiers = BP.tiers.map(t=>`
+  <div class="card tier ${t.best?'best':''}">
+    ${t.best?'<span class="beststrip">Most popular</span>':''}
+    <div class="ictile">${UI.ic(t.icon,22)}</div>
+    <span class="micro">${t.name}</span>
+    <div class="amt" style="margin-top:6px">${t.price}<small>${t.period}</small></div>
+    <div class="hint" style="margin-top:4px">${t.studies}</div>
+    <div class="tval">${t.value}</div>
+    <ul class="tfeat">${t.feats.map(f=>`<li>${UI.ic('check',14)} ${f}</li>`).join('')}</ul>
+    <a class="btn ${t.best?'btn-primary':'btn-secondary'} btn-block btn-lg" href="#demo">Book a demo</a>
+  </div>`).join('');
+
+/* ---- proof ---- */
+const stats = BP.social.stat.map(s=>`<div class="card statcell"><div class="n">${s[0]}</div><div class="hint" style="margin-top:4px">${s[1]}</div></div>`).join('');
+const quotes = BP.social.quotes.map(q=>`<div class="card quote"><p>“${q.q}”</p><div class="who"><span class="av">${q.org.split(' ').map(w=>w[0]).slice(0,2).join('')}</span><span class="hint">${q.who} · <b style="color:var(--ink)">${q.org}</b></span></div></div>`).join('');
+
+/* ---- progressive disclosure ---- */
+const ladder = `<table class="ladder"><thead><tr><th>Feature</th><th>Free</th><th>Pay-as-you-go</th><th class="ent">Enterprise</th></tr></thead>
+  <tbody>${BP.ladder.map(r=>`<tr><td class="feat">${r.feature}</td><td>${r.free}</td><td>${r.payg}</td><td class="ent">${r.ent}</td></tr>`).join('')}</tbody></table>`;
+
+const steps=[['Book a demo with Anit','A 30-minute walkthrough of your goals, your customers and the right tier.'],
+  ['We map your audience','We define your customer segments and design the survey that builds them.'],
+  ['We build your twins','Dedicated studies create AI twins modelled on your real buyers.'],
+  ['Run unlimited studies','Packaging, concept, chat, survey — any time, with a strategist beside you.']];
+const steps4 = steps.map((s,i)=>`<div class="step4"><span class="num">${i+1}</span><div><div class="h3">${s[0]}</div><p class="hint" style="margin-top:4px">${s[1]}</p></div></div>`).join('');
+
+const faqs=[
+  ['Is my first study really free?','One full study, full report, no card required. You only pay if you decide to keep going.'],
+  ['What does $5 per twin include?','One complete 1-to-1 interview per twin — appeal, purchase-intent and claim scoring, every verbatim, benchmarked against our 1,000-consumer study, plus a written summary.'],
+  ['How accurate are the twins?','Our twins correlate 90%+ with real human panels on the same studies — close enough to make the call, in minutes instead of weeks.'],
+  ['What makes Enterprise different?','Enterprise builds twins from your real customers, in any category, with unlimited studies and a dedicated strategist — so every study reflects your market, not a proxy.'],
+];
+const faq = faqs.map(f=>`<div class="faqitem"><div class="q">${UI.ic('help',15)} ${f[0]}</div><div class="a">${f[1]}</div></div>`).join('');
+
+const page = `<div class="content pricing">
+
+  <!-- HERO -->
+  <div class="phero sec">
+    <div class="micro">Pricing</div>
+    <h1>Start free. Pay as you go. <span style="color:var(--primary-hover)">Win with enterprise.</span></h1>
+    <p class="sub">Prove the method on the house. Scale to twins built from your own customers — and retire the $30K, six-week research project for good.</p>
+    <div class="cta">
+      <a class="btn btn-primary btn-lg" href="#demo">${UI.ic('calendar',16)} Book a demo with Anit</a>
+      <a class="btn btn-secondary btn-lg" href="signup.html">Start free</a>
+    </div>
+    <div class="herologos"><span class="pl">${BP.social.proofline}</span>${BP.social.logos.map(l=>`<span class="lg">${l}</span>`).join('')}</div>
+  </div>
+
+  <!-- ROI compare -->
+  <div class="sec">
+    <div class="sec-h"><span class="micro">Why teams switch</span><h2>The same decision, 1/100th the cost</h2></div>
+    ${compare}
+  </div>
+
+  <!-- pricing paths -->
+  <div class="sec">
+    <div class="sec-h"><span class="micro">Simple pricing</span><h2>Three ways to start</h2></div>
+    ${paths}
+  </div>
+
+  <!-- enterprise tiers -->
+  <div class="sec">
+    <div class="sec-h"><span class="micro">Enterprise plans</span><h2>Annual plans, built around your studies</h2><p>Every plan includes custom twin-builds, all 6 categories and onboarding.</p></div>
+    <div class="tiers">${tiers}</div>
+  </div>
+
+  <!-- proof -->
+  <div class="sec">
+    <div class="sec-h"><span class="micro">Proof</span><h2>Trusted where the decisions are expensive</h2></div>
+    <div class="statrow">${stats}</div>
+    <div class="quotes">${quotes}</div>
+  </div>
+
+  <!-- progressive disclosure: the detail, not hidden critical info -->
+  <div class="sec">
+    <div class="sec-h"><span class="micro">The detail</span><h2>Everything else, when you want it</h2></div>
+    <details class="disclose"><summary>${UI.ic('sliders',18)} Compare every feature <span class="chev">${UI.ic('chevronDown',18)}</span></summary><div class="body" style="overflow-x:auto">${ladder}</div></details>
+    <details class="disclose"><summary>${UI.ic('target',18)} How enterprise works — demo to your own twins <span class="chev">${UI.ic('chevronDown',18)}</span></summary><div class="body"><div class="steps4">${steps4}</div></div></details>
+    <details class="disclose"><summary>${UI.ic('help',18)} Frequently asked questions <span class="chev">${UI.ic('chevronDown',18)}</span></summary><div class="body">${faq}</div></details>
+  </div>
+
+  <!-- DEMO BAND -->
+  <div id="demo" class="demoband sec" style="margin-bottom:8px">
+    <span class="badge pill">The goal is customers, not $5 studies</span>
+    <h2 style="margin-top:14px">Talk to Anit about your own consumer twins.</h2>
+    <p style="max-width:500px;margin:0 auto 20px;color:#bfeee4">See a live study on your category, get a tier recommendation, and a plan to replace your next $30K research project.</p>
+    <a class="btn btn-lg" style="background:var(--primary);color:var(--on-primary)" href="mailto:anit@blue-pill.ai?subject=BluePill%20demo">${UI.ic('calendar',16)} Book a demo with Anit →</a>
+    <p class="hint" style="color:#9fded2;margin-top:12px">Typically responds within a business day.</p>
+  </div>
+
+</div>`;
+BPShell.mount({active:'', page});
+</script>
+</body></html>

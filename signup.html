@@ -1,0 +1,92 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BluePill — Create your free account</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="components.css">
+<style>
+  body{background:var(--surface-2)}
+  .split{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+  .left{background:#fff;display:flex;flex-direction:column;justify-content:center;padding:56px 8%;position:relative}
+  .right{background:linear-gradient(160deg,#04241f,#0a3b33);color:#d9fff7;padding:56px 7%;display:flex;flex-direction:column;justify-content:center}
+  .backlink{position:absolute;top:26px;left:8%;color:var(--ink-3);font-size:var(--fs-sm);font-weight:var(--w-med)}
+  .form{max-width:400px;width:100%;margin:0 auto}
+  .sso{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+  .sso .btn{justify-content:center}
+  .or{display:flex;align-items:center;gap:12px;color:var(--ink-4);font-size:var(--fs-sm);margin:14px 0}
+  .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+  .names{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  /* progress rail on the right */
+  .rail{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+  .rstep{display:flex;gap:14px;align-items:flex-start;padding:14px 0}
+  .rstep .rn{width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+    font-weight:var(--w-bold);font-size:13px;background:rgba(255,255,255,.12);color:#fff}
+  .rstep.active .rn{background:var(--primary);color:var(--on-primary)}
+  .rstep h4{color:#fff;font-size:15px;margin-bottom:2px}
+  .rstep p{font-size:13px;line-height:18px;color:#9fded2}
+  .rmini{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:var(--r-md);padding:12px 14px;font-size:13px;line-height:19px;margin-top:22px}
+  @media(max-width:860px){.split{grid-template-columns:1fr}.right{display:none}}
+</style></head>
+<body>
+<div class="split">
+  <!-- LEFT: the form -->
+  <div class="left">
+    <a class="backlink" href="marketing.html">← Back</a>
+    <div class="form">
+      <a class="nav-brand" href="marketing.html" style="padding:0 0 22px"><span class="dot"></span>bluepill</a>
+      <h1 class="h1" id="title">Create your free account</h1>
+      <p class="muted" id="subtitle" style="margin:6px 0 24px">You picked <b style="color:var(--ink)">Cereal › Protein-Plus Optimizers</b>. Create an account to see your results — no credit card.</p>
+
+      <div class="sso">
+        <a class="btn btn-secondary btn-lg" href="build.html"><span>continue with</span> <b>Google</b></a>
+        <a class="btn btn-secondary btn-lg" href="build.html"><span>continue with</span> <b>Microsoft</b></a>
+      </div>
+      <div class="or">or</div>
+
+      <div id="emailForm">
+        <div class="names">
+          <div class="field"><span class="label">First name</span><input class="input" placeholder="Sarah"></div>
+          <div class="field"><span class="label">Last name</span><input class="input" placeholder="Chen"></div>
+        </div>
+        <div class="field">
+          <span class="label">Work email
+            <span class="explain">?<span class="tip">We send a one-tap magic link here and your results land in the same inbox — no password to forget.</span></span>
+          </span>
+          <input class="input" placeholder="sarah@kelloggs.com">
+        </div>
+        <a class="btn btn-primary btn-block btn-lg" href="build.html">Email me a magic link →</a>
+        <p class="hint" style="text-align:center;margin-top:12px">No password needed. We’ll email a secure sign-in link.</p>
+      </div>
+
+      <p class="hint" style="margin-top:22px" id="switch">Already have an account? <a href="signup.html?mode=login">Log in</a></p>
+      <p class="hint" style="margin-top:6px">By continuing you agree to our Terms &amp; Privacy Policy.</p>
+    </div>
+  </div>
+
+  <!-- RIGHT: value + progress rail (activation scaffolding) -->
+  <div class="right">
+    <span class="badge" style="background:rgba(255,255,255,.14);color:#d9fff7;align-self:flex-start">YOUR FREE STUDY · 30 SECONDS AWAY</span>
+    <h2 style="color:#fff;font-size:28px;line-height:34px;font-weight:var(--w-x);margin:16px 0 6px">You’re almost in.</h2>
+    <p style="color:#9fded2;max-width:420px;margin-bottom:10px">Here’s exactly what happens next — no surprises, no paywall on your first study.</p>
+    <div class="rail">
+      <div class="rstep active"><div class="rn">1</div><div><h4>Create your account</h4><p>So we can save your study and email the report.</p></div></div>
+      <div class="rstep"><div class="rn">2</div><div><h4>Build your study</h4><p>Confirm your audience, add your packaging, set the goal.</p></div></div>
+      <div class="rstep"><div class="rn">3</div><div><h4>Get your report</h4><p>~15 minutes later — appeal, purchase intent, objections, fixes.</p></div></div>
+    </div>
+    <div class="rmini">💡 <b style="color:#fff">Why an account?</b> Your report link opens straight to your results when you return — you’ll never hit a wall asking you to sign up again.</div>
+  </div>
+</div>
+
+<script>
+  // auth-aware: ?mode=login flips copy to login (fixes audit F-F1 routing)
+  const login = new URLSearchParams(location.search).get('mode')==='login';
+  if(login){
+    document.getElementById('title').textContent='Welcome back';
+    document.getElementById('subtitle').innerHTML='Log in to pick up your studies and reports right where you left off.';
+    document.getElementById('emailForm').innerHTML=
+      '<div class="field"><span class="label">Work email</span><input class="input" placeholder="sarah@kelloggs.com"></div>'+
+      '<a class="btn btn-primary btn-block btn-lg" href="dashboard.html">Email me a magic link →</a>'+
+      '<p class="hint" style="text-align:center;margin-top:12px">We’ll email a secure sign-in link — no password.</p>';
+    document.getElementById('switch').innerHTML='New to BluePill? <a href="signup.html">Create a free account</a>';
+    document.querySelectorAll('.sso .btn').forEach(a=>a.setAttribute('href','dashboard.html'));
+  }
+</script>
+</body></html>

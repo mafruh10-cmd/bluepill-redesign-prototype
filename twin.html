@@ -1,0 +1,111 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BluePill — Twin profile</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="components.css">
+<style>
+  .twinwrap{display:grid;grid-template-columns:1fr 320px;gap:26px;align-items:start}
+  .thead{display:flex;gap:18px;align-items:center}
+  .tavatar{width:76px;height:76px;border-radius:20px;background:var(--teal-50);display:flex;align-items:center;justify-content:center;font-size:38px;flex:none}
+  .sec2{margin-top:16px}
+  .sec2 .micro{display:block;margin-bottom:9px}
+  .habit{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:var(--fs-sm);color:var(--ink-2)}
+  .habit .b{color:var(--primary-hover);flex:none;font-weight:var(--w-bold)}
+  .scorebar{display:flex;flex-direction:column;gap:12px;margin-top:4px}
+  .scorebar .r{display:grid;grid-template-columns:150px 1fr 28px;gap:12px;align-items:center;font-size:var(--fs-sm)}
+  .scorebar .track{height:8px;border-radius:var(--r-pill);background:var(--line);overflow:hidden}
+  .scorebar .track>i{display:block;height:100%;border-radius:var(--r-pill);background:linear-gradient(90deg,var(--teal-400),var(--teal-600))}
+  .qcard{background:var(--surface-2);border-left:3px solid var(--primary);border-radius:0 10px 10px 0;padding:16px 18px;font-size:16px;line-height:24px;color:var(--ink);font-style:italic}
+  .rail{position:sticky;top:88px}
+  @media(max-width:900px){.twinwrap{grid-template-columns:1fr}}
+</style></head>
+<body>
+<div id="app"></div>
+<script src="data.js"></script><script src="shell.js"></script>
+<script>
+const id = new URLSearchParams(location.search).get('id') || 'priya';
+const t = BP.twins.find(x=>x.id===id) || BP.twins[0];
+const first = t.name.split(' ')[0];
+const catObj = BP.categories.find(c=>c.name===t.cat) || {key:'cereal'};
+
+const habits = t.habits.map(h=>`<div class="habit"><span class="b">›</span><div>${h}</div></div>`).join('');
+const scores = t.scores.map(([k,v])=>`<div class="r"><span class="muted">${k}</span><div class="track"><i style="width:${v/5*100}%"></i></div><b class="mono">${v}/5</b></div>`).join('');
+const chips = arr=>`<div class="taglist">${arr.map(x=>`<span class="chip">${x}</span>`).join('')}</div>`;
+
+const page = `<div class="content">
+  <div class="thead" style="margin-bottom:18px">
+    <div class="tavatar">${t.emoji}</div>
+    <div style="flex:1">
+      <div class="row" style="gap:8px;align-items:center;margin-bottom:6px"><span class="badge badge-teal">${t.archetype}</span><span class="badge badge-green">● modeled from a real consumer</span></div>
+      <h1 class="h1">${t.name}</h1>
+      <p class="muted" style="margin-top:4px">${t.tagline}</p>
+    </div>
+  </div>
+
+  <div class="twinwrap">
+    <div>
+      <div class="card card-pad">
+        <span class="micro">About ${first}</span>
+        <p style="margin-top:10px;font-size:15px;line-height:24px;color:var(--ink-2)">${t.bio}</p>
+      </div>
+
+      <div class="card card-pad sec2">
+        <span class="micro">A typical morning</span>
+        ${habits}
+      </div>
+
+      <div class="row sec2" style="gap:16px;align-items:stretch">
+        <div class="card card-pad" style="flex:1">
+          <span class="micro">What they care about</span>
+          <div style="margin-top:10px">${chips(t.values)}</div>
+        </div>
+        <div class="card card-pad" style="flex:1">
+          <span class="micro">What makes them switch</span>
+          <div style="margin-top:10px">${chips(t.triggers)}</div>
+        </div>
+      </div>
+
+      <div class="card card-pad sec2">
+        <span class="micro">Currently buys</span>
+        <div style="margin-top:10px">${chips(t.buys)}</div>
+      </div>
+
+      <div class="card card-pad sec2">
+        <span class="micro">In their words</span>
+        <div class="qcard" style="margin-top:10px">“${t.quote}”</div>
+      </div>
+
+      <div class="card card-pad sec2">
+        <span class="micro">Attitudes</span>
+        <div class="scorebar" style="margin-top:12px">${scores}</div>
+      </div>
+    </div>
+
+    <!-- sidebar -->
+    <div class="rail">
+      <div class="card card-pad">
+        <span class="micro">Quick facts</span>
+        <dl class="kv" style="margin-top:12px">
+          <dt>Age</dt><dd>${t.age}</dd>
+          <dt>Location</dt><dd>${t.loc}</dd>
+          <dt>Household</dt><dd>${t.household}</dd>
+          <dt>Income</dt><dd>${t.income}</dd>
+          <dt>Shops at</dt><dd>${t.shops}</dd>
+          <dt>Breakfast spend</dt><dd>${t.spend}</dd>
+          <dt>Category</dt><dd>${t.cat}</dd>
+          <dt>Loyalty</dt><dd>${t.loyalty}</dd>
+        </dl>
+      </div>
+      <div class="card card-pad" style="margin-top:16px">
+        <a class="btn btn-primary btn-block btn-lg" href="build.html?uc=chat&cat=${catObj.key}">💬 Chat with ${first}</a>
+        <a class="btn btn-secondary btn-block" style="margin-top:8px" href="build.html?cat=${catObj.key}">＋ Add to a study</a>
+        <p class="hint" style="margin-top:10px;text-align:center">Interview ${first} live, or include this profile in your next packaging, concept or survey study.</p>
+      </div>
+    </div>
+  </div>
+</div>`;
+
+BPShell.mount({active:'explore',
+  crumbs:[{label:'Explore twins',href:'explore.html'},{label:t.cat,href:'explore.html'},{label:t.name}],
+  page});
+</script>
+</body></html>

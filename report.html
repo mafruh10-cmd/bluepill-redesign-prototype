@@ -1,0 +1,359 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BluePill — Study report</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="components.css">
+<style>
+  html{scroll-behavior:smooth}
+  .rep{display:grid;grid-template-columns:200px 1fr;gap:28px;align-items:start}
+  .rep section[id]{scroll-margin-top:80px}
+  .repnav{position:sticky;top:88px;display:flex;flex-direction:column;gap:2px}
+  .repnav a{padding:8px 12px;border-radius:var(--r-sm);color:var(--ink-3);font-size:var(--fs-sm);font-weight:var(--w-med)}
+  .repnav a.on,.repnav a:hover{background:var(--surface);color:var(--ink);text-decoration:none;box-shadow:var(--sh-1)}
+  .verdict{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}
+  .metric .n{font-size:34px;font-weight:var(--w-x);color:var(--ink);letter-spacing:-.02em;line-height:1}
+  .metric .n small{font-size:16px;color:var(--ink-3);font-weight:var(--w-semi)}
+  .bar{height:7px;border-radius:var(--r-pill);background:var(--line);overflow:hidden;margin-top:10px}
+  .bar>i{display:block;height:100%;border-radius:var(--r-pill)}
+  .finding{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--line-2)}
+  .finding .tag{flex:none;width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:var(--w-bold)}
+  .twinrow{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line-2);align-items:center}
+  .twinrow:last-child{border-bottom:0}
+  .twinrow .av{width:38px;height:38px;border-radius:10px;background:var(--teal-50);display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+  .qgrid{display:flex;flex-direction:column;gap:12px}
+  .qitem{border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px}
+  .method{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .entnudge{background:linear-gradient(140deg,#04241f,#0a3b33);color:#d9fff7;border-radius:var(--r-xl);padding:32px;margin:8px 0}
+  .entnudge h2{color:#fff;font-size:25px;line-height:31px;font-weight:var(--w-x);margin-bottom:10px}
+  .entstat{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+  .entstat .n{font-size:24px;font-weight:var(--w-x);color:#fff}
+  .entstat .l{font-size:12px;color:#9fded2;line-height:15px;margin-top:2px}
+  .entquote{background:rgba(255,255,255,.06);border-radius:var(--r-md);padding:14px 16px;font-size:14px;line-height:21px;color:#eafffb;font-style:italic}
+  .entlogos{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin-top:14px;opacity:.9}
+  .entlogos .lg{font-weight:var(--w-x);font-size:15px;color:#bfeee4}
+  /* ---- packaging rich report ---- */
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .sfhead{display:flex;align-items:center;gap:8px;font-weight:var(--w-bold);color:var(--ink);margin-bottom:10px}
+  .sfitem{padding:10px 0;border-top:1px solid var(--line-2)} .sfitem:first-child{border-top:0}
+  .sfitem b{color:var(--ink);font-size:var(--fs-sm)} .sfitem p{font-size:13px;line-height:19px;color:var(--ink-3);margin-top:2px}
+  .rec{border-left:3px solid var(--line);border-radius:0 10px 10px 0;background:var(--surface-2);padding:13px 16px;margin-bottom:10px}
+  .rec.high{border-color:var(--danger)} .rec.med{border-color:var(--warn)} .rec.low{border-color:var(--teal-400)}
+  .rec .imp{font-size:11px;font-weight:var(--w-bold);letter-spacing:.04em}
+  .rec.high .imp{color:var(--danger)} .rec.med .imp{color:var(--warn)} .rec.low .imp{color:var(--teal-600)}
+  .rec .area{font-size:12px;color:var(--ink-3)} .rec .txt{font-weight:var(--w-bold);color:var(--ink);margin:2px 0 4px} .rec .why{font-size:13px;color:var(--ink-2);line-height:19px}
+  .grade{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:var(--w-x);flex:none}
+  .cover{display:inline-flex;align-items:center;gap:7px;background:var(--amber-50,#fff7ed);color:var(--warn);border:1px solid var(--amber-200,#fde4c8);border-radius:var(--r-pill);padding:4px 11px;font-size:12px;font-weight:var(--w-semi)}
+  .scorerow{display:grid;grid-template-columns:170px 1fr 34px;gap:12px;align-items:center;font-size:var(--fs-sm);padding:7px 0}
+  .scorerow .lab{color:var(--ink-2);display:inline-flex;align-items:center;gap:5px}
+  .scorerow .track{height:8px;border-radius:var(--r-pill);background:var(--line);overflow:hidden}
+  .scorerow .track>i{display:block;height:100%;background:linear-gradient(90deg,var(--teal-400),var(--teal-600))}
+  .scorerow b{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+  .naline{font-size:12px;color:var(--ink-4);margin-top:8px}
+  .hbar{display:grid;grid-template-columns:180px 1fr 52px;gap:10px;align-items:center;font-size:var(--fs-sm);padding:6px 0}
+  .hbar .track{height:22px;border-radius:6px;background:var(--surface-2);overflow:hidden}
+  .hbar .track>i{display:block;height:100%;background:var(--primary);border-radius:6px}
+  .hbar b{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+  /* single-hue attention heatmap (our fix vs rainbow) */
+  .heatwrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  .heatlegend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-3)}
+  .heatlegend .ramp{width:120px;height:10px;border-radius:5px;background:linear-gradient(90deg,#d9f6ef,#0f9b83 70%,#065f4c)}
+  .gauge{display:flex;align-items:center;gap:18px}
+  .drivers{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .delem{padding:9px 0;border-top:1px solid var(--line-2)} .delem:first-child{border-top:0}
+  .delem b{font-size:var(--fs-sm);color:var(--ink)} .delem p{font-size:12px;line-height:18px;color:var(--ink-3);margin-top:2px}
+  .cmprow{display:grid;grid-template-columns:150px 1fr 1fr;gap:10px;align-items:center;font-size:var(--fs-sm);padding:8px 0;border-top:1px solid var(--line-2)}
+  .cmprow:first-of-type{border-top:0}
+  .cmpbar{height:8px;border-radius:var(--r-pill);background:var(--line);position:relative;overflow:hidden}
+  .cmpbar>i{position:absolute;height:100%;border-radius:var(--r-pill)}
+  /* pack mock */
+  .packmock{width:210px;aspect-ratio:3/3.7;border-radius:16px;background:linear-gradient(160deg,#0f9b6e,#0a5f47);color:#fff;padding:16px 15px;display:flex;flex-direction:column;box-shadow:var(--sh-3);margin:0 auto}
+  .packmock .brand{font-size:12px;font-weight:var(--w-x);letter-spacing:.03em} .packmock .brand em{color:#ffd76a;font-style:normal}
+  .packmock .tag{font-size:7px;letter-spacing:.12em;opacity:.8;margin-top:2px}
+  .packmock .pname{font-size:22px;font-weight:var(--w-x);line-height:1.05;margin-top:16px} .packmock .pname em{color:#ffd76a;font-style:normal}
+  .packmock .sub{font-size:9px;opacity:.85;margin-top:6px;line-height:1.3}
+  .packmock .bowl{font-size:44px;text-align:center;margin:auto 0}
+  .packmock .badges{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+  .packmock .badges span{font-size:6.5px;border:1px solid rgba(255,255,255,.4);border-radius:20px;padding:2px 6px}
+  .packmock .foot{display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid rgba(255,255,255,.25);padding-top:8px}
+  .packmock .prot{font-size:20px;font-weight:var(--w-x);color:#ffd76a} .packmock .prot small{font-size:7px;color:#fff;display:block;letter-spacing:.08em}
+  .packmock .wt{font-size:7px;opacity:.8}
+  /* ---- survey rich ---- */
+  .segsplit{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+  .segcard{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .segcard .n{font-size:26px;font-weight:var(--w-x);color:var(--ink);line-height:1}
+  .segcard .nm{font-weight:var(--w-bold);font-size:var(--fs-sm);margin-top:6px} .segcard .nt{font-size:12px;color:var(--ink-3);margin-top:3px}
+  .narr h4{font-size:15px;color:var(--ink);margin:16px 0 5px} .narr p{font-size:var(--fs-sm);line-height:22px;color:var(--ink-2);max-width:72ch}
+  .qhead{display:flex;gap:10px;align-items:baseline;margin-bottom:12px}
+  .qnum{font-size:12px;font-weight:var(--w-x);color:var(--primary-hover);flex:none}
+  .keyfind{background:var(--teal-50);border-left:3px solid var(--primary);border-radius:0 8px 8px 0;padding:11px 14px;font-size:var(--fs-sm);line-height:21px;color:var(--ink);margin:14px 0;max-width:74ch}
+  .matrix{border-collapse:separate;border-spacing:4px;font-size:12px;width:100%}
+  .matrix th{font-weight:var(--w-semi);color:var(--ink-3);padding:2px 2px 6px;text-align:center;font-size:11px;line-height:1.3;vertical-align:bottom}
+  .mrowlab{text-align:left;font-weight:var(--w-semi);color:var(--ink-2);white-space:nowrap;padding-right:10px;font-size:var(--fs-sm)}
+  .mcell{border-radius:6px;text-align:center;padding:9px 0;font-weight:var(--w-bold);color:var(--ink);min-width:52px}
+  .npshead{display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin:6px 0 12px}
+  .npsscore{font-size:34px;font-weight:var(--w-x);letter-spacing:-.02em}
+  .npsseg{display:flex;height:12px;border-radius:6px;overflow:hidden;width:100%;max-width:340px}
+  .npskey{display:flex;gap:14px;font-size:12px;color:var(--ink-3);margin-top:7px;flex-wrap:wrap}
+  .npskey b{color:var(--ink)} .npsdot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:middle}
+  .insight{border:1px solid var(--line-2);border-radius:10px;padding:12px 15px;margin-bottom:10px}
+  .insight .it{font-weight:var(--w-bold);color:var(--ink);font-size:var(--fs-sm)}
+  .insight .lbl{font-size:10px;font-weight:var(--w-bold);letter-spacing:.05em;color:var(--ink-4);margin-top:9px}
+  .insight .ev{font-size:13px;color:var(--ink-2);line-height:19px;margin-top:2px}
+  .insight .qt{border-left:2px solid var(--teal-200);padding-left:11px;margin:8px 0;font-style:italic;color:var(--ink-3);font-size:13px;line-height:19px}
+  @media(max-width:820px){.rep{grid-template-columns:1fr}.verdict,.method,.entstat,.twocol,.drivers,.segsplit{grid-template-columns:1fr}}
+</style></head>
+<body>
+<div id="app"></div>
+<script src="data.js"></script><script src="shell.js"></script>
+<script>
+const params=new URLSearchParams(location.search);
+const id = params.get('id') || '782';
+const ucParam = params.get('uc');
+const known = BP.studies.find(s=>s.id===id);
+const study = known || { id, uc: ucParam||'packaging', name: params.get('name')||'Your study', twins:+(params.get('twins')||42),
+  cat: params.get('cat')||'Cereal', profile: params.get('profile')||'Selected audience',
+  cost: params.get('twins') ? ('$'+(+params.get('twins')*BP.payg.unit).toLocaleString()) : 'Free', status:'ready' };
+const uc = ucParam || study.uc;
+if(uc==='chat'){ location.replace('chat.html?id='+study.id); }
+const u = BP.useCases.find(x=>x.key===uc);
+const R = BP.flows[uc].report;
+const free = study.cost==='Free';
+const byTwins = BP.twins.filter(t=>t.cat===study.cat);
+const relTwins = (byTwins.length?byTwins:BP.twins).slice(0,3);
+
+/* ============ shared ============ */
+function metricsHTML(){ return `<div class="verdict">`+R.metrics.map(([lab,n,unit,pct,col,note])=>`
+  <div class="card card-pad metric"><span class="micro">${lab}</span>
+    <div class="n">${n}<small>${unit}</small></div>
+    <div class="bar"><i style="width:${pct}%;background:${col}"></i></div>
+    <p class="hint" style="margin-top:8px">${note}</p></div>`).join('')+`</div>`; }
+function driversHTML(){ const max=Math.max(...R.drivers.map(d=>d[1]));
+  return `<div class="seg" style="margin:16px 0">`+R.drivers.map(([l,v])=>`
+    <div class="segrow"><span class="lab">${l}</span><span class="val">${v}</span>
+      <div class="track"><i style="width:${Math.round(v/max*100)}%"></i></div></div>`).join('')+`</div>`; }
+function findingsHTML(){ return R.findings.map((f,i)=>`<div class="finding" ${i===R.findings.length-1?'style="border-bottom:0"':''}>
+  <div class="tag ${f[1]}">${f[0]}</div><div><h3 class="h3">${f[2]}</h3><p class="muted">${f[3]}</p></div></div>`).join(''); }
+function questionsHTML(){ return `<div class="qgrid">`+R.questions.map(q=>`
+  <div class="qitem"><div class="between"><span class="badge badge-blue">${q.type}</span><span class="hint mono">${q.result}</span></div>
+    <h3 class="h3" style="margin:8px 0 4px">${q.q}</h3><p class="muted">${q.insight}</p></div>`).join('')+`</div>`; }
+function verbatimsHTML(){ return R.verbatims.map(v=>`<div class="finding" style="border-bottom:0;padding:10px 0"><div class="tag badge-teal">“”</div><p style="color:var(--ink);font-style:italic">${v}</p></div>`).join(''); }
+function byTwinHTML(){ const rows = relTwins.map(t=>`<a class="twinrow" href="twin.html?id=${t.id}" style="text-decoration:none">
+    <div class="av">${t.emoji}</div><div style="flex:1"><div class="h3">${t.name} · ${t.archetype}</div>
+      <p class="muted">“${t.quote.length>96?t.quote.slice(0,96)+'…':t.quote}”</p></div><span class="hint">View profile →</span></a>`).join('');
+  const more = free ? `<div class="howto" style="margin-top:14px"><span class="dot">i</span><div>This free study includes the full report above. <b>Every individual twin response</b> — all ${study.twins}, with verbatims and per-twin scores — is included on paid studies. <a href="build.html">Run a paid study →</a></div></div>`
+    : `<a class="btn btn-secondary btn-block" style="margin-top:14px" href="#">Expand all ${study.twins} twin responses →</a>`;
+  return rows + more; }
+
+/* ============ packaging rich ============ */
+function packMock(w){ return `<div class="packmock"${w?' style="width:'+w+'px"':''}>
+  <div class="brand">MORNING<em>FIELD</em></div><div class="tag">REAL WHOLE-GRAIN BREAKFAST</div>
+  <div class="pname">Honey Almond<br><em>Protein</em> Flakes</div>
+  <div class="sub">Lightly sweetened · Crunchy toasted oats &amp; almonds</div>
+  <div class="bowl">🥣</div>
+  <div class="badges"><span>No Artificial Colours</span><span>Whole Grain</span><span>Non-GMO</span></div>
+  <div class="foot"><div class="prot">12g<small>PROTEIN / SERVING</small></div><div class="wt">NET WT 14 OZ (400g)</div></div></div>`; }
+function gradeColor(g){ return g==='A'?'#0f9b6e':g==='B'?'#4caf7d':g==='C'?'#e0a800':g==='D'?'#e8863a':'#d9534f'; }
+function gradeBg(g){ return g==='A'?'#e7f8f1':g==='C'?'#fff7e6':'#fdecea'; }
+function radarSVG(items){ // items:[[label,val(0-5)]] — plots only measured axes
+  const n=items.length, cx=90, cy=88, r=64, max=5;
+  const pt=(i,rad)=>{ const a=-Math.PI/2 + i*2*Math.PI/n; return [cx+rad*Math.cos(a), cy+rad*Math.sin(a)]; };
+  let grid=''; [1,2,3,4,5].forEach(g=>{ const pts=items.map((_,i)=>pt(i,r*g/max).join(',')).join(' '); grid+=`<polygon points="${pts}" fill="none" stroke="var(--line)" stroke-width="1"/>`; });
+  let axes='',labels='';
+  items.forEach((it,i)=>{ const [x,y]=pt(i,r); axes+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)" stroke-width="1"/>`;
+    const [lx,ly]=pt(i,r+16); labels+=`<text x="${lx}" y="${ly}" font-size="9" fill="var(--ink-3)" text-anchor="middle" dominant-baseline="middle">${it[0].split(' ')[0]}</text>`; });
+  const poly=items.map((it,i)=>pt(i,r*it[1]/max).join(',')).join(' ');
+  return `<svg width="180" height="176" viewBox="0 0 180 176">${grid}${axes}<polygon points="${poly}" fill="rgba(15,155,131,.22)" stroke="var(--teal-600)" stroke-width="2"/>${labels}</svg>`; }
+function scorecardHTML(){ const c=R.conversion; const total=c.scored.length+c.na.length;
+  return `<div class="card card-pad">
+    <div class="row" style="gap:12px;align-items:center"><span class="grade" style="background:${gradeBg(c.grade)};color:${gradeColor(c.grade)}">${c.grade}</span>
+      <div><div class="h3">Shopper conversion checklist</div><p class="hint">${c.blurb}</p></div></div>
+    <div class="cover" style="margin-top:12px">${UI.ic('info',13)} Graded on ${c.scored.length} of ${total} conversion jobs · ${c.na.length} not yet scored</div>
+    <div class="row" style="gap:20px;align-items:center;margin-top:14px;flex-wrap:wrap">
+      <div style="text-align:center"><div class="micro" style="margin-bottom:4px">Measured jobs</div>${radarSVG(c.scored.map(s=>[s[0],s[1]]))}</div>
+      <div style="flex:1;min-width:220px">
+        ${c.scored.map(s=>`<div class="scorerow"><span class="lab">${s[0]}<span class="explain">?<span class="tip">${s[2]}</span></span></span><div class="track"><i style="width:${s[1]/5*100}%"></i></div><b>${s[1]}/5</b></div>`).join('')}
+        <div class="naline">${UI.ic('minus',12)} Not yet scored: ${c.na.join(' · ')} — the “${c.grade}” reflects the ${c.scored.length} measured jobs only.</div>
+      </div></div>
+    <details class="more" style="margin-top:12px"><summary>${UI.ic('chevronDown',14)} Per-job detail</summary><div style="padding:4px 2px 0">
+      ${c.jobs.map(j=>`<div class="sfitem"><b>${j.job} · ${j.score}/5</b><p>${j.note}</p></div>`).join('')}</div></details>
+  </div>`; }
+function patternsHTML(){ const p=R.patterns;
+  return `<div class="card card-pad" style="margin-top:16px">
+    <div class="row" style="gap:12px;align-items:center"><span class="grade" style="background:${gradeBg(p.grade)};color:${gradeColor(p.grade)}">${p.grade}</span>
+      <div><div class="h3">Winning-patterns checklist</div><p class="hint">${p.blurb}</p></div></div>
+    <div style="margin-top:14px">${p.scored.map(s=>`<div class="scorerow"><span class="lab">${s[0]}</span><div class="track"><i style="width:${s[1]/5*100}%"></i></div><b>${s[1]}/5</b></div>`).join('')}</div>
+    <div class="naline" style="margin-top:6px">${UI.ic('minus',12)} Proven patterns not yet used: ${p.unused.join(' · ')}.</div>
+  </div>`; }
+function shelfHTML(){ const s=R.shelf; const maxF=Math.max(...s.factors.map(f=>f[1]));
+  return `<div class="card card-pad">
+    <div class="h3">Shelf test</div><p class="hint" style="margin:4px 0 14px">How the pack performs against competitors in a first-glance shelf scan.</p>
+    <div class="heatwrap">
+      <div style="position:relative;width:150px;flex:none">${packMock(150)}
+        <div style="position:absolute;inset:0;border-radius:16px;background:radial-gradient(circle at 50% 42%, rgba(6,95,76,.72), rgba(15,155,131,.28) 45%, transparent 66%)"></div></div>
+      <div style="flex:1;min-width:220px">
+        <div class="heatlegend" style="margin-bottom:10px"><span>Attention:</span><span>Low</span><div class="ramp"></div><span>High</span></div>
+        <p class="hint" style="max-width:44ch">Single-hue intensity map — attention concentrates on the protein claim and centre, and drops off at the badges. (Illustrative; position-based.)</p>
+      </div></div>
+    <div style="margin-top:18px"><span class="micro">Which pack caught attention first?</span>
+      ${s.attentionFirst.map(([l,v])=>`<div class="hbar"><span>${l}</span><div class="track"><i style="width:${v}%"></i></div><b>${v}%</b></div>`).join('')}</div>
+    <div style="margin-top:14px"><span class="micro">What drew the first look</span>
+      ${s.factors.map(([l,v])=>`<div class="hbar"><span>${l}</span><div class="track"><i style="width:${Math.round(v/maxF*100)}%"></i></div><b>${v}%</b></div>`).join('')}</div>
+    <div class="twocol" style="margin-top:16px">
+      <div><div class="sfhead">${UI.ic('checkCircle',16)} Shelf strengths</div>${s.strengths.map(x=>`<div class="sfitem"><b>${x.t}</b><p>${x.b}</p></div>`).join('')}</div>
+      <div><div class="sfhead">${UI.ic('alert',16)} Shelf weaknesses</div>${s.weaknesses.map(x=>`<div class="sfitem"><b>${x.t}</b><p>${x.b}</p></div>`).join('')}</div>
+    </div></div>`; }
+function competitiveHTML(){ const c=R.competitive;
+  return `<div class="card card-pad"><div class="h3">Competitive analysis</div>
+    <p class="hint" style="margin:4px 0 14px">Your pack (teal) vs the leading shelf competitor (grey), 0–10.</p>
+    ${c.rows.map(([ax,me,them])=>`<div class="cmprow"><span>${ax}</span>
+      <div><div class="cmpbar"><i style="width:${me*10}%;background:var(--primary)"></i></div><span class="hint mono">you ${me}</span></div>
+      <div><div class="cmpbar"><i style="width:${them*10}%;background:var(--ink-4)"></i></div><span class="hint mono">them ${them}</span></div></div>`).join('')}
+    <div class="twocol" style="margin-top:16px">${c.takeaway.map(t=>`<div class="rec ${t.tone==='warn'?'high':t.tone==='good'?'low':'med'}" style="background:var(--surface-2)"><div class="imp">${t.t.toUpperCase()}</div><p class="why" style="margin-top:3px">${t.b}</p></div>`).join('')}</div></div>`; }
+function frontHTML(){ const f=R.front; const col=f.score>=66?'#0f9b6e':f.score>=40?'#e0a800':'#d9534f';
+  const circ=2*Math.PI*46, off=circ*(1-f.score/100);
+  return `<div class="card card-pad"><div class="h3">Front-of-pack performance</div>
+    <div class="gauge" style="margin:14px 0">
+      <svg width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" fill="none" stroke="var(--line)" stroke-width="12"/>
+        <circle cx="60" cy="60" r="46" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${off}" transform="rotate(-90 60 60)"/>
+        <text x="60" y="58" font-size="30" font-weight="800" fill="var(--ink)" text-anchor="middle">${f.score}</text>
+        <text x="60" y="76" font-size="10" fill="var(--ink-3)" text-anchor="middle">/ 100</text></svg>
+      <p class="muted" style="max-width:38ch">A composite of every front-of-pack element's pull on purchase intent. Mid-tier — the drivers are strong but two blockers cap the ceiling.</p></div>
+    <div class="drivers">
+      <div><div class="sfhead">${UI.ic('zap',16)} Top drivers</div>${f.drivers.map(d=>`<div class="delem"><b>${d.el}</b><p>${d.b}</p></div>`).join('')}</div>
+      <div><div class="sfhead">${UI.ic('alert',16)} Top blockers</div>${f.blockers.map(d=>`<div class="delem"><b>${d.el}</b><p>${d.b}</p></div>`).join('')}</div>
+    </div></div>`; }
+
+/* ============ survey rich ============ */
+function distBarsHTML(dist){ const max=Math.max(...dist.map(d=>d[1]));
+  return dist.map(([l,v])=>`<div class="hbar"><span>${l}</span><div class="track"><i style="width:${Math.round(v/max*100)}%"></i></div><b>${v}</b></div>`).join(''); }
+function themeBarsHTML(themes){ const max=Math.max(...themes.map(d=>d[1]));
+  return themes.map(([l,v])=>`<div class="hbar"><span>${l}</span><div class="track"><i style="width:${Math.round(v/max*100)}%"></i></div><b>${v}%</b></div>`).join(''); }
+function matrixHTML(q){ // labeled scale + single-hue heatmap (our fixes)
+  let maxc=0; q.factors.forEach(f=>f.dist.forEach(c=>{if(c>maxc)maxc=c;}));
+  const head=`<tr><th></th>${q.scaleLabels.map((s,i)=>`<th>${i+1}<br><span style="font-weight:400">${s}</span></th>`).join('')}</tr>`;
+  const rows=q.factors.map(f=>`<tr><td class="mrowlab">${f.name}</td>${f.dist.map(c=>{
+    const op=c===0?0.04:0.12+0.8*(c/maxc);
+    return `<td><div class="mcell" style="background:rgba(15,155,131,${op.toFixed(2)});color:${op>0.5?'#fff':'var(--ink)'}">${c}</div></td>`;}).join('')}</tr>`).join('');
+  return `<div style="overflow-x:auto"><table class="matrix">${head}${rows}</table></div>
+    <p class="hint" style="margin-top:8px">Scale 1 (not important) → 5 (essential). Cell shade = number of the 42 who chose that rating.</p>`; }
+function npsHTML(q){ const n=q.nps, tot=n.promoters+n.passives+n.detractors, col=n.score>=0?'#0f9b6e':'#e0863a';
+  const seg=`<div class="npsseg"><span style="width:${n.promoters/tot*100}%;background:#0f9b6e"></span><span style="width:${n.passives/tot*100}%;background:var(--line)"></span><span style="width:${n.detractors/tot*100}%;background:#e0863a"></span></div>`;
+  const maxd=Math.max(...n.dist.map(d=>d[1]));
+  const bars=n.dist.slice().sort((a,b)=>b[0]-a[0]).map(([s,c])=>`<div class="hbar" style="grid-template-columns:44px 1fr 34px"><span>${s}</span><div class="track"><i style="width:${Math.round(c/maxd*100)}%;background:${s>=9?'#0f9b6e':s>=7?'var(--teal-300)':'#e0863a'}"></i></div><b>${c}</b></div>`).join('');
+  return `<div class="npshead"><div><div class="micro">Net promoter score</div><div class="npsscore" style="color:${col}">${n.score}</div></div>
+    <div style="flex:1;min-width:220px">${seg}<div class="npskey"><span><span class="npsdot" style="background:#0f9b6e"></span>Promoters <b>${n.promoters}</b></span><span><span class="npsdot" style="background:var(--line)"></span>Passives <b>${n.passives}</b></span><span><span class="npsdot" style="background:#e0863a"></span>Detractors <b>${n.detractors}</b></span></div></div></div>
+    <div style="margin-top:8px"><span class="micro">Score distribution (0–10)</span>${bars}</div>`; }
+function insightsHTML(ins){
+  const card=x=>`<div class="insight"><div class="it">${x.t}</div>
+    <div class="lbl">SUPPORTING EVIDENCE</div><div class="ev">${x.evidence}</div>
+    <div class="qt">${x.quote}</div>
+    <div class="lbl">ANALYSIS</div><div class="ev">${x.analysis}</div></div>`;
+  const shown=ins.slice(0,2).map(card).join('');
+  const rest=ins.slice(2);
+  const more=rest.length?`<details class="more"><summary>${UI.ic('plus',14)} ${rest.length} more insight${rest.length>1?'s':''} <span class="chev">${UI.ic('chevronDown',14)}</span></summary><div style="padding:8px 2px 0">${rest.map(card).join('')}</div></details>`:'';
+  return shown+more; }
+function vizHTML(q){ return q.viz==='matrix'?matrixHTML(q):q.viz==='nps'?npsHTML(q):q.viz==='theme'?`<div style="margin:4px 0 2px"><span class="micro">Theme frequency (share of open-ends)</span>${themeBarsHTML(q.themes)}</div>`:`<div style="margin:4px 0 2px"><span class="micro">Response distribution</span>${distBarsHTML(q.dist)}</div>`; }
+function questionBlockHTML(q){ return `<section id="q${q.n}" class="card card-pad" style="margin-top:16px">
+    <div class="qhead"><span class="qnum">Q${q.n}</span><div><h3 class="h3">${q.q}</h3><span class="badge badge-blue" style="margin-top:4px">${q.type}</span></div></div>
+    ${vizHTML(q)}
+    <div class="keyfind"><b>Key finding.</b> ${q.keyFinding}</div>
+    <span class="micro">Insights</span>${insightsHTML(q.insights)}</section>`; }
+function surveySummaryExtra(){ return `
+    <div class="segsplit">${R.segments.map(s=>`<div class="segcard"><div class="n">${s.n}</div><div class="nm">${s.name}</div><div class="nt">${s.note}</div></div>`).join('')}</div>
+    <div class="narr">${R.narrative.map(p=>`<h4>${p.h}</h4><p>${p.b}</p>`).join('')}</div>`; }
+const SURVEY_NAV=['Frequency','Priorities','Switching','NPS','Claims'];
+
+/* ============ nav + body per uc ============ */
+const navlinks = uc==='survey'
+  ? [['#summary','Summary'], ...R.questions.map((q,i)=>['#q'+q.n,'Q'+q.n+' · '+SURVEY_NAV[i]]), ['#bytwin','By twin'],['#method','Methodology']]
+  : uc==='packaging'
+  ? [['#summary','Summary'],['#sf','Strengths & focus'],['#recs','Recommendations'],['#conv','Conversion'],['#shelf','Shelf test'],['#comp','Competitive'],['#front','Front analysis'],['#bytwin','By twin'],['#method','Methodology']]
+  : [['#summary','Summary'],['#findings','Key findings'],['#bytwin','By twin'],['#method','Methodology']];
+
+let bodyBlocks;
+if(uc==='survey'){
+  bodyBlocks = R.questions.map(questionBlockHTML).join('');
+} else if(uc==='packaging'){
+  bodyBlocks = `
+    <section id="sf" style="margin-top:16px"><div class="twocol">
+      <div class="card card-pad"><div class="sfhead">${UI.ic('checkCircle',17)} Key strengths</div>${R.strengths.map(x=>`<div class="sfitem"><b>${x.t}</b><p>${x.b}</p></div>`).join('')}</div>
+      <div class="card card-pad"><div class="sfhead">${UI.ic('alert',17)} Areas to focus</div>${R.focus.map(x=>`<div class="sfitem"><b>${x.t}</b><p>${x.b}</p></div>`).join('')}</div>
+    </div></section>
+    <section id="recs" class="card card-pad" style="margin-top:16px"><span class="micro">Recommendations · ranked by impact</span><div style="margin-top:12px">
+      ${R.recs.map(r=>`<div class="rec ${r.impact}"><div class="imp">${r.impact.toUpperCase()} IMPACT</div><div class="area">${r.area}</div><div class="txt">${r.rec}</div><div class="why">${r.why}</div></div>`).join('')}</div></section>
+    <section id="conv" style="margin-top:16px">${scorecardHTML()}${patternsHTML()}</section>
+    <section id="shelf" style="margin-top:16px">${shelfHTML()}</section>
+    <section id="comp" style="margin-top:16px">${competitiveHTML()}</section>
+    <section id="front" style="margin-top:16px">${frontHTML()}</section>`;
+} else {
+  bodyBlocks = `<section id="findings" class="card card-pad" style="margin-top:16px"><span class="micro">Key findings</span>${findingsHTML()}</section>`;
+}
+
+const summaryExtra = (uc==='packaging') ? `<div class="row" style="gap:20px;align-items:flex-start;margin:16px 0"><div style="flex:none"><span class="micro" style="display:block;text-align:center;margin-bottom:8px">Front view</span>${packMock()}</div><div style="flex:1">${metricsHTML()}</div></div>`
+  : (uc==='survey') ? surveySummaryExtra()
+  : metricsHTML();
+
+const page = `<div class="content">
+  <div class="between" style="align-items:flex-start;margin-bottom:6px">
+    <div>
+      <div class="micro">${u.name} · report</div>
+      <h1 class="h1" style="margin:6px 0 8px">${study.name}</h1>
+      <div class="row" style="gap:8px"><span class="badge badge-green"><span class="sdot" style="background:var(--success)"></span>Ready</span><span class="badge badge-teal">${study.twins} twins</span><span class="badge badge-blue">${study.cat} › ${study.profile}</span><span class="badge badge-teal mono">${study.cost}</span></div>
+    </div>
+    <div class="row" style="gap:8px"><button class="btn btn-secondary btn-sm">${UI.ic('file',15)} Export PDF</button><button class="btn btn-secondary btn-sm">${UI.ic('arrowRight',15)} Share</button><a class="btn btn-primary btn-sm" href="build.html">Run another study</a></div>
+  </div>
+  <div class="rep" style="margin-top:20px">
+    <nav class="repnav"><div class="micro" style="padding:4px 12px">On this page</div>
+      ${navlinks.map((l,i)=>`<a class="${i===0?'on':''}" href="${l[0]}">${l[1]}</a>`).join('')}</nav>
+    <div>
+      <section id="summary" class="card card-pad">
+        <div class="between"><span class="micro">Executive summary</span><span class="hint">${study.twins} twins · illustrative sample</span></div>
+        <p style="font-size:18px;line-height:27px;color:var(--ink);margin:12px 0 4px;max-width:70ch">${R.summary}</p>
+        ${summaryExtra}
+        <div class="howto"><span class="dot">i</span><div><b>How to read this:</b> every score is the aggregate of ${study.twins} individual twin interviews, benchmarked against our 1,000-consumer breakfast study.</div></div>
+      </section>
+      ${bodyBlocks}
+      <section id="bytwin" class="card card-pad" style="margin-top:16px">
+        <span class="micro">By twin · individual responses</span><div style="margin-top:8px">${byTwinHTML()}</div></section>
+      <div class="entnudge" style="margin-top:16px">
+        <span class="badge" style="background:rgba(255,255,255,.14);color:#d9fff7">YOU’RE LOOKING AT ${study.twins} PRE-BUILT TWINS</span>
+        <h2 style="margin-top:12px">Imagine this report — but from your <span style="color:var(--primary)">own</span> customers.</h2>
+        <p style="font-size:15px;line-height:23px;max-width:600px">Enterprise builds twins from your real buyers, across any category, with unlimited studies and a strategist who runs them with you. Teams use it to replace <b style="color:#fff">~$30K / 6-week</b> research projects.</p>
+        <div class="entstat">${BP.social.stat.map(s=>`<div><div class="n">${s[0]}</div><div class="l">${s[1]}</div></div>`).join('')}</div>
+        <div class="entquote">“${BP.social.quotes[0].q}” <span style="color:#9fded2;font-style:normal">— ${BP.social.quotes[0].who}, ${BP.social.quotes[0].org}</span></div>
+        <div class="entlogos"><span class="hint" style="color:#7fcabc">${BP.social.proofline}</span></div>
+        <div class="entlogos">${BP.social.logos.map(l=>`<span class="lg">${l}</span>`).join('')}</div>
+        <a href="pricing.html" class="btn btn-lg" style="background:var(--primary);color:var(--on-primary);margin-top:18px">Book a demo with Anit →</a>
+      </div>
+      <section id="method" class="card card-pad">
+        <span class="micro">Methodology &amp; confidence <span class="explain">?<span class="tip">Full transparency on how these numbers were produced — sample, benchmark and validation.</span></span></span>
+        <div class="method" style="margin-top:14px">
+          <div><div class="h2">${study.twins}</div><p class="hint">twins interviewed</p></div>
+          <div><div class="h2">1</div><p class="hint">consumer profile</p></div>
+          <div><div class="h2">1,000</div><p class="hint">benchmark study base</p></div>
+          <div><div class="h2">90%+</div><p class="hint">accuracy vs real humans</p></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>`;
+BPShell.mount({active:'studies',
+  crumbs:[{label:'My studies',href:'studies.html'},{label:study.name,href:'studies.html'},{label:'Report'}],
+  page});
+
+/* scrollspy — highlight the section currently in view */
+(function initScrollSpy(){
+  const links=[...document.querySelectorAll('.repnav a')];
+  const secs=links.map(a=>({a, el:document.querySelector(a.getAttribute('href'))})).filter(x=>x.el);
+  if(!secs.length) return;
+  function onScroll(){
+    const y=window.scrollY+130;
+    let cur=secs[0];
+    for(const s of secs){ const top=s.el.getBoundingClientRect().top+window.scrollY; if(top<=y) cur=s; }
+    if(window.innerHeight+window.scrollY >= document.body.scrollHeight-4) cur=secs[secs.length-1];
+    links.forEach(a=>a.classList.toggle('on', a===cur.a));
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});
+  onScroll();
+})();
+</script>
+</body></html>

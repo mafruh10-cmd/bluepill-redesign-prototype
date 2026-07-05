@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BluePill — My studies</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="components.css">
+<style>
+  .filterbar{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 18px}
+  .strow{display:grid;grid-template-columns:44px 1fr auto auto;gap:14px;align-items:center;padding:15px 16px;border-bottom:1px solid var(--line-2)}
+  .strow:last-child{border-bottom:0}
+  .strow:hover{background:var(--surface-3)}
+  .thumb{width:44px;height:44px;border-radius:10px;background:var(--teal-50);display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+  .st-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:3px}
+  .st-when{font-size:var(--fs-sm);color:var(--ink-4);white-space:nowrap}
+  .st-note{font-size:12px;color:var(--ink-3);margin-top:5px;max-width:640px}
+  @media(max-width:820px){.strow{grid-template-columns:44px 1fr;gap:10px}.st-when{display:none}}
+</style></head>
+<body>
+<div id="app"></div>
+<script src="data.js"></script><script src="shell.js"></script>
+<script>
+const uc = k => BP.useCases.find(u=>u.key===k);
+let filter='all';
+
+function badge(s){
+  const m=BP.statusMeta[s];
+  return `<span class="badge ${m.badge}"><span class="sdot" style="background:${m.dot}"></span>${m.label}</span>`;
+}
+function actionFor(st){
+  const m=BP.statusMeta[st.status];
+  const cls = st.status==='ready'?'btn-primary': st.status==='draft'?'btn-primary': 'btn-secondary';
+  return `<a class="btn ${cls} btn-sm" href="${m.to}?id=${st.id}&uc=${st.uc}">${m.act} →</a>`;
+}
+function row(st){
+  const u=uc(st.uc);
+  return `<div class="strow">
+    <div class="thumb">${st.icon}</div>
+    <div style="min-width:0">
+      <div class="h3">${st.name}</div>
+      <div class="st-meta">
+        <span class="hint">${u.icon} ${u.name}</span><span class="hint">·</span>
+        <span class="hint">${st.cat} › ${st.profile}</span><span class="hint">·</span>
+        <span class="hint mono">${st.twins} twins</span><span class="hint">·</span>
+        <span class="hint mono">${st.cost}</span>
+      </div>
+      ${st.note?`<div class="st-note">${st.note}</div>`:''}
+    </div>
+    <div class="st-when">${badge(st.status)}<div style="margin-top:6px;text-align:right">${st.when}</div></div>
+    <div>${actionFor(st)}</div>
+  </div>`;
+}
+
+function render(){
+  const counts = {all:BP.studies.length};
+  ['ready','running','failed','draft'].forEach(s=>counts[s]=BP.studies.filter(x=>x.status===s).length);
+  const chips = [['all','All'],['ready','Ready'],['running','Running'],['failed','Needs attention'],['draft','Drafts']]
+    .map(([k,l])=>`<span class="chip ${filter===k?'is-selected':''}" onclick="setF('${k}')"><span class="tick">✓</span> ${l} <b class="mono" style="opacity:.7">${k==='failed'?counts.failed:(counts[k]??0)}</b></span>`).join('');
+  const list = BP.studies.filter(s=>filter==='all'||s.status===filter);
+  const page = `<div class="content">
+    <div class="between" style="margin-bottom:14px">
+      <div><div class="micro">My studies</div><h1 class="h1" style="margin-top:6px">Every study you’ve run or started</h1></div>
+      <a class="btn btn-primary btn-lg" href="build.html">+ New study</a>
+    </div>
+    <div class="howto" style="margin-bottom:16px"><span class="dot">i</span><div>Status is honest here: <b>Ready</b> means the report actually renders, <b>Running</b> is still working (you can leave — we’ll email you), and <b>Needs attention</b> is a run that failed — with your credits already refunded.</div></div>
+    <div class="filterbar filterbar">${chips}</div>
+    <div class="card" style="overflow:hidden">${list.length?list.map(row).join(''):'<div style="padding:40px;text-align:center" class="muted">Nothing here yet.</div>'}</div>
+  </div>`;
+  BPShell.mount({active:'studies', page});
+}
+function setF(k){ filter=k; render(); }
+render();
+</script>
+</body></html>

@@ -1,0 +1,168 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BluePill — Running your study</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="components.css">
+<style>
+  .proc{max-width:760px;margin:0 auto}
+  .prochead{text-align:center;padding:8px 0 18px}
+  .ring{position:relative;width:92px;height:92px;margin:0 auto 16px}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:var(--w-x);font-size:20px;color:var(--ink)}
+  .stagelist{display:flex;flex-direction:column;gap:2px}
+  .stg{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:var(--r-md);transition:.3s var(--ease)}
+  .stg.active{background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh-1)}
+  .stg .mark{width:26px;height:26px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+    font-size:13px;font-weight:var(--w-bold);border:1.5px solid var(--line);background:#fff;color:var(--ink-4)}
+  .stg.done .mark{background:var(--teal-50);border-color:var(--primary);color:var(--primary-hover)}
+  .stg.active .mark{background:var(--primary);border-color:var(--primary);color:var(--on-primary);animation:pulse 1.2s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(0,201,183,.4)}50%{box-shadow:0 0 0 6px rgba(0,201,183,0)}}
+  .stg h4{font-size:15px;color:var(--ink);margin-bottom:2px;display:flex;gap:8px;align-items:center}
+  .stg p{font-size:13px;line-height:19px;color:var(--ink-3)}
+  .stg.pending{opacity:.5}
+  .counter{font-variant-numeric:tabular-nums;color:var(--primary-hover);font-weight:var(--w-bold)}
+  .snip{margin-top:10px;background:var(--surface-2);border-left:2px solid var(--primary);border-radius:0 8px 8px 0;
+    padding:9px 12px;font-size:13px;line-height:18px;color:var(--ink-2);font-style:italic;min-height:20px}
+  .barbig{height:8px;border-radius:var(--r-pill);background:var(--line);overflow:hidden;margin:20px 0 6px}
+  .barbig > i{display:block;height:100%;background:linear-gradient(90deg,var(--teal-400),var(--teal-600));border-radius:var(--r-pill);transition:width .5s var(--ease)}
+  .waitcard{margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:640px){.waitcard{grid-template-columns:1fr}}
+</style></head>
+<body>
+<div id="app"></div>
+<script src="data.js"></script><script src="shell.js"></script>
+<script>
+const params=new URLSearchParams(location.search);
+const known = BP.studies.find(s=>s.id===params.get('id'));
+const uc = params.get('uc') || (known&&known.uc) || 'packaging';
+const F = BP.flows[uc] || BP.flows.packaging;
+const st = {
+  id: params.get('id') || 'new',
+  uc,
+  name: params.get('name') || (known&&known.name) || (F.label.charAt(0).toUpperCase()+F.label.slice(1)),
+  twins: +(params.get('twins') || (known&&known.twins) || 42),
+  cat: params.get('cat') || (known&&known.cat) || 'Cereal',
+  profile: params.get('profile') || (known&&known.profile) || 'Protein-Plus Optimizers',
+};
+// outcome: success by default; ?outcome=fail demonstrates the honest failure branch
+const outcome = params.get('outcome')==='fail' ? 'fail' : 'success';
+const stages = F.stages;
+const DURATION = 16000;               // demo-compressed; copy tells the real ~12–15 min
+const jobKey = 'bp_job_'+st.uc+'_'+st.id;
+
+/* --- resumable: remember when this job started so a reload continues, not resets --- */
+let started = +localStorage.getItem(jobKey);
+if(!started){ started = Date.now(); localStorage.setItem(jobKey, started); }
+const resumed = (Date.now()-started) > 1500;
+
+function pageHTML(){
+  return `<div class="content"><div class="proc">
+    <div class="prochead">
+      <div class="ring">
+        <svg width="92" height="92"><circle cx="46" cy="46" r="40" stroke="var(--line)" stroke-width="8" fill="none"/>
+          <circle id="arc" cx="46" cy="46" r="40" stroke="var(--primary)" stroke-width="8" fill="none" stroke-linecap="round"
+            stroke-dasharray="${2*Math.PI*40}" stroke-dashoffset="${2*Math.PI*40}"/></svg>
+        <div class="pct" id="pct">0%</div>
+      </div>
+      <div class="micro">Running your ${F.label}</div>
+      <h1 class="h1" style="margin:6px 0 4px">Your twins are getting to work</h1>
+      <p class="muted">${st.twins} twins · ${st.cat} › ${st.profile} · this usually takes ${F.eta}.</p>
+      ${resumed?`<p class="hint" style="margin-top:8px">↩ Picking your run back up where it was — nothing restarted.</p>`:''}
+    </div>
+
+    <div class="howto" style="margin-bottom:14px"><span class="dot">i</span><div><b>You can safely leave.</b> This runs on our side — close the tab or keep working and we’ll <b>email you the moment it’s ready</b>. Progress below reflects the real job, not an animation.</div></div>
+
+    <div class="barbig"><i id="bar" style="width:0%"></i></div>
+    <div class="between"><p class="hint" id="etatext">Starting…</p><a class="hint" href="dashboard.html">Notify me &amp; leave →</a></div>
+
+    <div class="stagelist" id="stages" style="margin-top:12px">${stages.map((s,i)=>`
+      <div class="stg pending" id="stg${i}">
+        <div class="mark" id="mark${i}">${i+1}</div>
+        <div style="flex:1">
+          <h4>${s.label} ${s.counter?`<span class="counter" id="cnt${i}"></span>`:''}</h4>
+          <p>${s.detail}</p>
+          ${s.snips?`<div class="snip" id="snip${i}"></div>`:''}
+        </div>
+      </div>`).join('')}</div>
+
+    <div class="waitcard" id="waitcard">
+      <a class="card card-hover card-pad" href="explore.html" style="text-decoration:none">
+        <div class="between"><span class="h3">Explore more twins →</span><span>◎</span></div>
+        <p class="hint" style="margin-top:6px">Meet yogurt, oats &amp; granola consumers while you wait.</p></a>
+      <a class="card card-hover card-pad" href="build.html" style="text-decoration:none">
+        <div class="between"><span class="h3">Set up your next study →</span><span>＋</span></div>
+        <p class="hint" style="margin-top:6px">Queue another test — it runs alongside this one.</p></a>
+    </div>
+
+    <div id="doneCard"></div>
+  </div></div>`;
+}
+
+function mount(){
+  BPShell.mount({active:'studies',
+    crumbs:[{label:'My studies',href:'studies.html'},{label:st.name,href:'studies.html'},{label:'Running'}],
+    page:pageHTML()});
+  loop();
+}
+
+function loop(){
+  const elapsed = Date.now()-started;
+  const p = Math.min(1, elapsed/DURATION);
+  const pct = Math.round(p*100);
+  const arc=document.getElementById('arc'), C=2*Math.PI*40;
+  arc.setAttribute('stroke-dashoffset', C*(1-p));
+  document.getElementById('pct').textContent=pct+'%';
+  document.getElementById('bar').style.width=pct+'%';
+
+  const n=stages.length;
+  const curF = p*n;                         // fractional stage index
+  const cur = Math.min(n-1, Math.floor(curF));
+  for(let i=0;i<n;i++){
+    const el=document.getElementById('stg'+i), mk=document.getElementById('mark'+i);
+    if(i<cur){ el.className='stg done'; mk.textContent='✓'; }
+    else if(i===cur){ el.className='stg active'; mk.textContent=i+1; }
+    else { el.className='stg pending'; mk.textContent=i+1; }
+    const s=stages[i];
+    if(s.counter){ const frac = i<cur?1:(i===cur?(curF-cur):0); document.getElementById('cnt'+i).textContent=Math.round(frac*st.twins)+' / '+st.twins; }
+    if(s.snips){ const frac=i===cur?(curF-cur):(i<cur?1:0); const idx=Math.min(s.snips.length-1,Math.floor(frac*s.snips.length)); if(i<=cur) document.getElementById('snip'+i).textContent=s.snips[idx]; }
+  }
+  const minsLeft = Math.max(1, Math.round((1-p)*13));
+  document.getElementById('etatext').textContent = p<1 ? `Step ${cur+1} of ${n} · about ${minsLeft} min left` : 'Wrapping up…';
+
+  if(p<1){ setTimeout(loop, 200); } else { finish(); }
+}
+
+function finish(){
+  localStorage.removeItem(jobKey);
+  document.getElementById('pct').textContent='100%';
+  document.getElementById('bar').style.width='100%';
+  document.getElementById('arc').setAttribute('stroke-dashoffset',0);
+  document.getElementById('waitcard').style.display='none';
+  stages.forEach((s,i)=>{document.getElementById('stg'+i).className='stg done';document.getElementById('mark'+i).textContent='✓';});
+
+  if(outcome==='success'){
+    document.getElementById('etatext').textContent='Your report is ready';
+    document.getElementById('doneCard').innerHTML=`
+      <div class="card card-pad" style="margin-top:22px;border-color:var(--primary);box-shadow:0 0 0 2px var(--teal-200);text-align:center">
+        <span class="badge badge-green">✓ Ready — results verified to render</span>
+        <h2 class="h2" style="margin:12px 0 6px">${st.twins} twins interviewed. Your report is ready.</h2>
+        <p class="muted" style="margin-bottom:18px">We checked every section can display before marking this Ready — and emailed you a link.</p>
+        <a class="btn btn-primary btn-lg" href="report.html?uc=${st.uc}&id=${st.id}&name=${encodeURIComponent(st.name)}&twins=${st.twins}&cat=${encodeURIComponent(st.cat)}&profile=${encodeURIComponent(st.profile)}">View your report →</a>
+      </div>`;
+  } else {
+    // honest failure branch — no false "Ready", no upsell
+    document.getElementById('etatext').textContent='This run needs attention';
+    document.getElementById('doneCard').innerHTML=`
+      <div class="card card-pad" style="margin-top:22px;border-color:#f0c9c9;text-align:center">
+        <span class="badge badge-amber"><span class="sdot" style="background:var(--danger)"></span>Couldn’t render — not marked Ready</span>
+        <h2 class="h2" style="margin:12px 0 6px">The interviews finished, but the results view failed to build.</h2>
+        <p class="muted" style="margin-bottom:16px">That’s on us. We’ve <b>refunded all ${st.twins} twins to your credits</b> and saved your setup.</p>
+        <div class="row" style="justify-content:center;flex-wrap:wrap">
+          <a class="btn btn-primary" href="processing.html?uc=${st.uc}&id=${st.id}&outcome=success&retry=1">↻ Retry — free</a>
+          <a class="btn btn-secondary" href="failed.html?id=${st.id}">See what happened</a>
+        </div>
+      </div>`;
+  }
+}
+mount();
+</script>
+</body></html>

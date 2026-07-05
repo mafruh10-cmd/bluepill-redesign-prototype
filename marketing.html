@@ -1,0 +1,272 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BluePill — Talk to 1,000 real breakfast consumers in seconds</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="components.css">
+<style>
+  body{background:#fff}
+  .mkt-header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .mkt-header .in{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:26px;padding:14px 28px}
+  .mkt-nav{display:flex;gap:22px;align-items:center;margin-left:8px}
+  .mkt-nav a{color:var(--ink-2);font-size:var(--fs-sm);font-weight:var(--w-med)}
+  .mkt-nav a:hover{color:var(--ink);text-decoration:none}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+  .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;padding:72px 0 40px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;background:var(--teal-50);color:var(--teal-700);
+    font-weight:var(--w-semi);font-size:var(--fs-sm);padding:6px 12px;border-radius:var(--r-pill);margin-bottom:20px}
+  .hero h1{font-size:52px;line-height:56px;font-weight:var(--w-x);letter-spacing:-.025em;color:var(--ink);margin-bottom:18px}
+  .hero p.sub{font-size:19px;line-height:28px;color:var(--ink-3);margin-bottom:28px;max-width:520px}
+  .hero .cta{display:flex;gap:12px;align-items:center;margin-bottom:20px}
+  .trust{display:flex;gap:22px;flex-wrap:wrap;color:var(--ink-3);font-size:var(--fs-sm);font-weight:var(--w-med)}
+  .trust b{color:var(--ink)}
+  /* twin chat card */
+  .twincard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:var(--sh-3);overflow:hidden}
+  .twincard .head{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line-2)}
+  .avatar{width:42px;height:42px;border-radius:50%;background:var(--teal-100);display:flex;align-items:center;justify-content:center;font-size:20px}
+  .bubbles{padding:18px;display:flex;flex-direction:column;gap:12px;background:var(--surface-2)}
+  .bub{max-width:82%;padding:11px 14px;border-radius:14px;font-size:var(--fs-sm);line-height:20px}
+  .bub.q{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:4px}
+  .bub.a{align-self:flex-start;background:#fff;border:1px solid var(--line);color:var(--ink-2);border-bottom-left-radius:4px}
+  .bubbles{max-height:340px;overflow-y:auto;scroll-behavior:smooth}
+  .bub.a.typing{display:flex;gap:4px;align-items:center;padding:14px}
+  .bub.a.typing i{width:6px;height:6px;border-radius:50%;background:var(--ink-4);display:inline-block;animation:blink 1.2s infinite both}
+  .bub.a.typing i:nth-child(2){animation-delay:.2s}.bub.a.typing i:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+  .bub.fresh{animation:pop .18s ease-out}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .chatgate{padding:16px;border-top:1px solid var(--line-2);background:var(--teal-50)}
+  .chatgate .gatetext{font-size:var(--fs-sm);line-height:20px;color:var(--ink-2);margin-bottom:12px}
+  .chatbar{display:flex;gap:8px;padding:14px 16px;border-top:1px solid var(--line-2)}
+  .chatbar[hidden]{display:none}
+  .section{padding:56px 0}
+  .section h2{font-size:34px;line-height:40px;font-weight:var(--w-x);letter-spacing:-.02em;color:var(--ink);margin-bottom:8px}
+  .section .lede{color:var(--ink-3);font-size:17px;margin-bottom:32px;max-width:640px}
+  .cats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .cat{padding:20px}
+  .cat .emoji{font-size:26px}
+  .cat h3{margin:10px 0 4px}
+  .cat .profs{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px}
+  .steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .stepc{padding:24px}
+  .stepc .n{width:34px;height:34px;border-radius:10px;background:var(--teal-50);color:var(--teal-700);font-weight:var(--w-x);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+  .entband{background:linear-gradient(140deg,#04241f,#083b33);border-radius:var(--r-xl);padding:48px;color:#d9fff7;display:grid;grid-template-columns:1.3fr .7fr;gap:36px;align-items:center}
+  .entband h2{color:#fff;font-size:30px;line-height:36px;font-weight:var(--w-x);margin-bottom:12px}
+  .price3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch}
+  .pcard{padding:26px;display:flex;flex-direction:column}
+  .pcard.best{border-color:var(--primary);box-shadow:0 0 0 2px var(--teal-200)}
+  .pcard .amt{font-size:32px;font-weight:var(--w-x);color:var(--ink);letter-spacing:-.02em}
+  .pfeat{list-style:none;padding:0;margin:16px 0 0;display:flex;flex-direction:column;gap:9px}
+  .pfeat li{font-size:var(--fs-sm);color:var(--ink-2);display:flex;gap:9px}
+  .pfeat li::before{content:"✓";color:var(--primary);font-weight:var(--w-bold)}
+  .mkt-foot{border-top:1px solid var(--line);padding:36px 0;color:var(--ink-4);font-size:var(--fs-sm)}
+  @media(max-width:900px){.hero,.entband{grid-template-columns:1fr}.cats,.steps3,.price3{grid-template-columns:1fr}}
+</style></head>
+<body>
+
+<header class="mkt-header"><div class="in">
+  <a class="nav-brand" href="marketing.html" style="padding:0"><span class="dot"></span>bluepill</a>
+  <nav class="mkt-nav">
+    <a href="#categories">Categories</a><a href="#how">How it works</a><a href="pricing.html">Pricing</a><a href="pricing.html">Enterprise</a>
+  </nav>
+  <span style="flex:1"></span>
+  <a href="signup.html?mode=login" class="btn btn-ghost btn-sm">Log in</a>
+  <a href="signup.html" class="btn btn-primary btn-sm">Run a free study →</a>
+</div></header>
+
+<!-- HERO -->
+<div class="wrap"><section class="hero">
+  <div>
+    <span class="eyebrow">✦ New · The breakfast consumer marketplace</span>
+    <h1>Talk to 1,000 real breakfast consumers in seconds.</h1>
+    <p class="sub">BluePill twins are built from real, in-depth consumer studies — so you can test packaging, concepts and claims in minutes, not weeks. Your first study is free.</p>
+    <div class="cta">
+      <a href="signup.html" class="btn btn-primary btn-lg">Run a free study →</a>
+      <a href="report.html" class="btn btn-secondary btn-lg">See a sample report</a>
+    </div>
+    <div class="trust">
+      <span>⏱ <b>~15 min</b> vs 6 weeks</span>
+      <span>💸 replaces <b>~$30K</b> research</span>
+      <span>🎯 <b>90%+</b> accuracy</span>
+      <span>👥 <b>1,000</b> real consumers</span>
+    </div>
+  </div>
+  <div class="twincard">
+    <div class="head">
+      <div class="avatar">🥣</div>
+      <div><div class="h3">Priya · Protein-Plus Optimizer</div><div class="hint">Cereal twin · built from a real consumer</div></div>
+      <span style="flex:1"></span><span class="badge badge-green">● live</span>
+    </div>
+    <div class="bubbles" id="bubbles">
+      <div class="bub q">What made you put this cereal back on the shelf?</div>
+      <div class="bub a">Honestly? I couldn’t find the sugar amount fast enough. The protein number is huge on the front, but I flip to the back and it takes me ages — that makes me suspicious.</div>
+      <div class="bub q">Would a “7g sugar” badge on the front change that?</div>
+      <div class="bub a">Yeah, a lot. If it’s low and you’re proud of it, show me. That’s an instant add-to-cart for my kids’ breakfast.</div>
+    </div>
+    <div class="chatgate" id="chatgate" hidden>
+      <div class="gatetext">You’re onto something. Ask this — and any packaging, concept or claim — to <b>Priya + 999 more</b> real breakfast consumers.</div>
+      <a href="signup.html" class="btn btn-primary btn-block btn-lg">Run the full study free →</a>
+      <p class="hint" style="text-align:center;margin-top:8px">Your first study is on us · no card required</p>
+    </div>
+    <form class="chatbar" id="chatbar" autocomplete="off">
+      <input class="input" id="chatinput" placeholder="Ask Priya anything…" maxlength="140">
+      <button type="submit" class="btn btn-primary" id="chatsend">Send</button>
+    </form>
+  </div>
+</section></div>
+
+<!-- SOCIAL PROOF -->
+<div class="wrap"><section style="padding:12px 0 0">
+  <p class="micro" id="proofline" style="text-align:center;margin-bottom:16px"></p>
+  <div class="logostrip" id="logostrip"></div>
+</section></div>
+
+<!-- CATEGORIES -->
+<div class="wrap"><section class="section" id="categories">
+  <h2>Pick a category. Meet the consumers.</h2>
+  <p class="lede">1,000 twins across the six breakfast categories, each mapped to a real person from our in-depth studies. Explore who’s inside before you run anything.</p>
+  <div class="cats" id="catgrid"></div>
+</section></div>
+
+<!-- HOW IT WORKS -->
+<div class="wrap"><section class="section" id="how">
+  <h2>How it works</h2>
+  <p class="lede">No recruiting, no six-week wait. Three steps from question to answer.</p>
+  <div class="steps3">
+    <div class="card stepc"><div class="n">1</div><h3 class="h3">Pick your audience</h3><p class="muted" style="margin-top:6px">Choose a category and the exact consumer profiles you want to hear from.</p></div>
+    <div class="card stepc"><div class="n">2</div><h3 class="h3">Run your study</h3><p class="muted" style="margin-top:6px">Packaging, concept, chat or survey — upload your work and set the goal.</p></div>
+    <div class="card stepc"><div class="n">3</div><h3 class="h3">Get your report</h3><p class="muted" style="margin-top:6px">In ~15 minutes: appeal, purchase intent, objections and clear recommendations.</p></div>
+  </div>
+</section></div>
+
+<!-- ENTERPRISE BAND -->
+<div class="wrap"><section class="section"><div class="entband">
+  <div>
+    <span class="badge" style="background:rgba(255,255,255,.14);color:#d9fff7">FOR BRAND &amp; INSIGHTS TEAMS</span>
+    <h2 style="margin-top:14px">Breakfast is your proof of concept. Your customers are the real prize.</h2>
+    <p style="font-size:16px;line-height:24px;max-width:560px">Enterprise unlocks custom twins built from <b style="color:#fff">your</b> real customers — not just breakfast — plus unlimited studies and a dedicated strategist. It’s the same method behind studies that replace ~$30K / 6-week research.</p>
+  </div>
+  <div style="text-align:left">
+    <div class="mono" style="color:#fff;font-size:14px;line-height:26px">
+      ✓ Custom audiences from your buyers<br>✓ Unlimited studies<br>✓ Dedicated strategist (Anit)<br>✓ Tiers $20K → $100K / yr
+    </div>
+    <a href="pricing.html" class="btn btn-lg" style="background:var(--primary);color:var(--on-primary);margin-top:18px">Book a demo →</a>
+  </div>
+</div></section></div>
+
+<!-- TESTIMONIAL -->
+<div class="wrap"><section class="section" style="padding-top:24px"><div id="testi"></div></section></div>
+
+<!-- PRICING TEASER -->
+<div class="wrap"><section class="section">
+  <h2>Start free. Pay as you go. Scale to enterprise.</h2>
+  <p class="lede">Transparent from the first click — you always see the price before you run anything.</p>
+  <div class="price3">
+    <div class="card pcard">
+      <span class="badge badge-teal" style="align-self:flex-start">Free</span>
+      <div class="amt" style="margin-top:12px">$0</div><div class="hint">Your first study, on us</div>
+      <ul class="pfeat"><li>1 study, 1 use case</li><li>Pre-built breakfast twins</li><li>Full report</li></ul>
+      <a href="signup.html" class="btn btn-secondary btn-block" style="margin-top:20px">Run a free study</a>
+    </div>
+    <div class="card pcard">
+      <span class="badge badge-blue" style="align-self:flex-start">Pay-as-you-go</span>
+      <div class="amt" style="margin-top:12px">$5<span style="font-size:16px;color:var(--ink-3)"> / twin</span></div><div class="hint">No subscription</div>
+      <ul class="pfeat"><li>All 4 use cases</li><li>Choose any number of twins</li><li>Pay per study via Stripe</li></ul>
+      <a href="signup.html" class="btn btn-secondary btn-block" style="margin-top:20px">Get started</a>
+    </div>
+    <div class="card pcard best">
+      <span class="badge badge-green" style="align-self:flex-start">Enterprise · best value</span>
+      <div class="amt" style="margin-top:12px">From $20K<span style="font-size:16px;color:var(--ink-3)"> / yr</span></div><div class="hint">Custom twins from your customers</div>
+      <ul class="pfeat"><li>Unlimited studies</li><li>Your own audiences</li><li>Dedicated strategist</li></ul>
+      <a href="pricing.html" class="btn btn-primary btn-block" style="margin-top:20px">Book a demo</a>
+    </div>
+  </div>
+</section></div>
+
+<div class="wrap"><footer class="mkt-foot between">
+  <span>© 2026 BluePill · Confidential preview</span><span>Talk to real humans, at the speed of a second.</span>
+</footer></div>
+
+<script src="data.js"></script>
+<script>
+  document.getElementById('catgrid').innerHTML = BP.categories.map(c=>`
+    <a class="card card-hover cat" href="signup.html" style="text-decoration:none">
+      <div class="emoji">${c.icon}</div>
+      <h3 class="h3">${c.name}</h3>
+      <p class="hint">${c.blurb}</p>
+      <div class="between" style="margin-top:12px"><span class="badge badge-teal">${c.twins} twins</span><span class="hint">${c.archetypes.length} archetypes →</span></div>
+      <div class="profs">${c.archetypes.slice(0,3).map(a=>`<span class="chip" style="cursor:default;pointer-events:none">${a[0]}</span>`).join('')}</div>
+    </a>`).join('');
+
+  document.getElementById('proofline').textContent = BP.social.proofline;
+  document.getElementById('logostrip').innerHTML = BP.social.logos.map(l=>`<span class="lg">${l}</span>`).join('');
+  const q = BP.social.quotes[0];
+  document.getElementById('testi').innerHTML = `<div class="card card-pad" style="max-width:760px;margin:0 auto;text-align:center">
+    <p style="font-size:20px;line-height:29px;color:var(--ink);font-weight:var(--w-semi)">“${q.q}”</p>
+    <p class="hint" style="margin-top:14px">— ${q.who}, <b>${q.org}</b></p></div>`;
+
+  /* ---- Try-before-you-onboard hero chat: 3 free messages, then a one-click onboarding gate ---- */
+  (function(){
+    const FREE = 3;
+    const bubbles = document.getElementById('bubbles');
+    const form    = document.getElementById('chatbar');
+    const input   = document.getElementById('chatinput');
+    const send    = document.getElementById('chatsend');
+    const gate    = document.getElementById('chatgate');
+    if(!bubbles || !form) return;
+    let used = 0;
+
+    // On-brand Priya replies, rotated so each try feels distinct.
+    const REPLIES = [
+      "Good question. For me it comes down to trust — if the front of the pack promises something, the back has to back it up fast, or I put it down.",
+      "Honestly, price and protein are what I scan first. If the value’s there for my kids’ breakfast, I’ll give it a shot.",
+      "That would move me. I’m loyal until someone gives me a clearer reason to switch — a badge, a claim I can verify in two seconds.",
+      "Depends how it looks on shelf next to what I already buy. If it stands out for the right reason, I’m curious enough to flip it over."
+    ];
+
+    function bubble(cls, html){
+      const el = document.createElement('div');
+      el.className = 'bub ' + cls + ' fresh';
+      el.innerHTML = html;
+      bubbles.appendChild(el);
+      bubbles.scrollTop = bubbles.scrollHeight;
+      return el;
+    }
+
+    function openGate(){
+      form.hidden = true;
+      gate.hidden = false;
+      bubbles.scrollTop = bubbles.scrollHeight;
+    }
+
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      const text = input.value.trim();
+      if(!text) return;
+
+      // Already spent the free messages → straight to the onboarding gate.
+      if(used >= FREE){ openGate(); return; }
+
+      bubble('q', text.replace(/</g,'&lt;'));
+      input.value = '';
+      used++;
+
+      // Simulated "typing…" then Priya's reply.
+      send.disabled = true;
+      const typing = bubble('a typing', '<i></i><i></i><i></i>');
+      setTimeout(function(){
+        typing.remove();
+        bubble('a', REPLIES[(used - 1) % REPLIES.length]);
+        send.disabled = false;
+
+        if(used >= FREE){
+          // Used the last free message — nudge that the next send starts onboarding.
+          input.placeholder = 'One more? Continue with the full study →';
+          send.textContent = 'Continue →';
+        } else {
+          input.placeholder = 'Ask Priya anything… (' + (FREE - used) + ' free left)';
+          input.focus();
+        }
+      }, 900);
+    });
+  })();
+</script>
+</body></html>

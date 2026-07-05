@@ -1,0 +1,202 @@
+/* ============================================================
+   BluePill Redesign — Component Kit  (Apollo craft · BluePill teal)
+   Depends on tokens.css
+   ============================================================ */
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--font);font-size:var(--fs-body);line-height:var(--lh-body);
+  color:var(--ink-2);background:var(--surface-2);-webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4,p{margin:0}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+::selection{background:var(--teal-200)}
+
+.h-display{font-size:var(--fs-display);line-height:var(--lh-display);font-weight:var(--w-x);color:var(--ink);letter-spacing:-.02em}
+.h1{font-size:var(--fs-h1);line-height:var(--lh-h1);font-weight:var(--w-bold);color:var(--ink);letter-spacing:-.01em}
+.h2{font-size:var(--fs-h2);line-height:var(--lh-h2);font-weight:var(--w-bold);color:var(--ink)}
+.h3{font-size:var(--fs-h3);line-height:var(--lh-h3);font-weight:var(--w-semi);color:var(--ink)}
+.muted{color:var(--ink-3)}
+.micro{font-size:var(--fs-micro);line-height:var(--lh-micro);text-transform:uppercase;letter-spacing:var(--tracking-micro);color:var(--ink-4);font-weight:var(--w-semi)}
+.mono{font-variant-numeric:tabular-nums}
+
+/* ---------- Buttons ---------- */
+.btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--font);font-weight:var(--w-semi);
+  font-size:var(--fs-sm);line-height:1;padding:10px 16px;border-radius:var(--r-sm);border:1px solid transparent;
+  cursor:pointer;transition:.15s var(--ease);white-space:nowrap;text-decoration:none}
+.btn:focus-visible{outline:none;box-shadow:var(--ring)}
+.btn-primary{background:var(--primary);color:var(--on-primary);box-shadow:var(--sh-1)}
+.btn-primary:hover{background:var(--primary-hover)}
+.btn-primary:active{background:var(--primary-press)}
+.btn-secondary{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn-secondary:hover{background:var(--surface-2);border-color:#d9dade}
+.btn-ghost{background:transparent;color:var(--ink-2)}
+.btn-ghost:hover{background:var(--surface-2)}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-dark:hover{background:#000}
+.btn-lg{padding:13px 22px;font-size:var(--fs-body);border-radius:var(--r-md)}
+.btn-sm{padding:7px 12px;font-size:var(--fs-micro)}
+.btn-block{width:100%;justify-content:center}
+.btn[disabled],.btn.is-disabled{opacity:.5;cursor:not-allowed;pointer-events:none}
+.btn-ai{background:var(--ai-soft);color:var(--ai);border-color:transparent}
+.btn-ai:hover{background:#e6dfff}
+
+/* ---------- Inputs ---------- */
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:var(--s4)}
+.label{font-size:var(--fs-sm);font-weight:var(--w-semi);color:var(--ink)}
+.label .opt{font-weight:var(--w-reg);color:var(--ink-4)}
+.hint{font-size:var(--fs-sm);color:var(--ink-3)}
+.input,.textarea,.select{font-family:var(--font);font-size:var(--fs-body);color:var(--ink);background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;width:100%;transition:.15s var(--ease)}
+.input::placeholder,.textarea::placeholder{color:var(--ink-4)}
+.input:hover,.textarea:hover,.select:hover{border-color:#d3d4d8}
+.input:focus,.textarea:focus,.select:focus{outline:none;border-color:var(--accent);box-shadow:var(--ring)}
+.textarea{min-height:96px;resize:vertical}
+.input.is-error{border-color:var(--danger);box-shadow:0 0 0 3px var(--danger-soft)}
+.err{font-size:var(--fs-sm);color:var(--danger);display:flex;gap:6px;align-items:center}
+
+/* ---------- Chips / selectable (REAL states — fixes audit F-U1) ---------- */
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-sm);font-weight:var(--w-med);
+  padding:7px 13px;border-radius:var(--r-pill);border:1px solid var(--line);background:var(--surface);
+  color:var(--ink-2);cursor:pointer;transition:.14s var(--ease);user-select:none}
+.chip:hover{border-color:var(--teal-300);background:var(--teal-50)}
+.chip[aria-selected="true"],.chip.is-selected{background:var(--primary);border-color:var(--primary);color:var(--on-primary);font-weight:var(--w-semi)}
+.chip[aria-selected="true"] .tick,.chip.is-selected .tick{display:inline}
+.chip .tick{display:none}
+.chip.is-disabled{opacity:.45;cursor:not-allowed;background:var(--surface-2)}
+
+/* ---------- Cards ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-1)}
+.card-pad{padding:var(--s6)}
+.card-hover{transition:.16s var(--ease);cursor:pointer}
+.card-hover:hover{box-shadow:var(--sh-2);border-color:#dcdde0;transform:translateY(-1px)}
+.card.is-selected{border-color:var(--primary);box-shadow:0 0 0 2px var(--teal-200)}
+
+/* ---------- Badges ---------- */
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:var(--fs-micro);font-weight:var(--w-semi);
+  padding:3px 9px;border-radius:var(--r-pill);letter-spacing:.02em}
+.badge-teal{background:var(--teal-50);color:var(--teal-700)}
+.badge-blue{background:var(--blue-50);color:var(--blue-600)}
+.badge-green{background:var(--success-soft);color:var(--success)}
+.badge-amber{background:var(--warn-soft);color:var(--warn)}
+.badge-ai{background:var(--ai-soft);color:var(--ai)}
+.badge-new{background:var(--ink);color:#fff}
+
+/* ---------- Tables (Apollo micro-label header) ---------- */
+.table{width:100%;border-collapse:collapse;background:var(--surface)}
+.table th{font-size:var(--fs-micro);text-transform:uppercase;letter-spacing:var(--tracking-micro);
+  color:var(--ink-4);font-weight:var(--w-semi);text-align:left;padding:11px 16px;border-bottom:1px solid var(--line)}
+.table td{padding:14px 16px;border-bottom:1px solid var(--line-2);font-size:var(--fs-sm);color:var(--ink-2)}
+.table tbody tr:hover{background:var(--surface-3)}
+
+/* ---------- Tooltip / explainer ("how it works" — fixes audit context gaps) ---------- */
+.explain{position:relative;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;
+  border-radius:50%;border:1px solid var(--ink-4);color:var(--ink-4);font-size:10px;font-weight:var(--w-bold);
+  cursor:help;margin-left:6px;vertical-align:middle}
+.explain:hover{border-color:var(--accent);color:var(--accent)}
+.explain .tip{visibility:hidden;opacity:0;position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%) translateY(4px);
+  width:240px;background:var(--ink);color:#fff;font-size:var(--fs-sm);font-weight:var(--w-reg);line-height:18px;
+  text-transform:none;letter-spacing:0;padding:10px 12px;border-radius:var(--r-sm);box-shadow:var(--sh-pop);z-index:60;transition:.16s var(--ease);text-align:left}
+.explain .tip::after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);border:6px solid transparent;border-top-color:var(--ink)}
+.explain:hover .tip{visibility:visible;opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* inline explainer strip */
+.howto{display:flex;gap:10px;align-items:flex-start;background:var(--blue-50);border:1px solid var(--blue-200);
+  border-radius:var(--r-md);padding:12px 14px;font-size:var(--fs-sm);color:var(--ink-2)}
+.howto .dot{flex:none;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;font-weight:var(--w-bold);
+  display:flex;align-items:center;justify-content:center;font-size:11px}
+
+/* ---------- App shell / nav (persistent global shell — fixes audit IA/F-N1) ---------- */
+.app{display:grid;grid-template-columns:var(--nav-w) 1fr;min-height:100vh}
+.nav{background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.nav-brand{display:flex;align-items:center;gap:9px;padding:16px 18px;font-weight:var(--w-x);font-size:18px;color:var(--ink);letter-spacing:-.02em}
+.nav-brand .dot{width:22px;height:22px;border-radius:7px;background:var(--primary);display:inline-block}
+.nav-cta{margin:4px 14px 12px}
+.nav-scroll{overflow-y:auto;flex:1;padding:4px 10px}
+.nav-group{margin-top:10px}
+.nav-group-label{font-size:var(--fs-micro);text-transform:uppercase;letter-spacing:var(--tracking-micro);color:var(--ink-4);
+  font-weight:var(--w-semi);padding:8px 12px 4px}
+.nav-item{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:var(--r-sm);color:var(--ink-2);
+  font-size:var(--fs-sm);font-weight:var(--w-med);cursor:pointer;transition:.12s var(--ease)}
+.nav-item:hover{background:var(--surface-2);text-decoration:none}
+.nav-item.is-active{background:var(--ink);color:#fff;font-weight:var(--w-semi)}
+.nav-item .ico{width:18px;height:18px;flex:none;opacity:.9}
+.nav-foot{border-top:1px solid var(--line);padding:12px 14px}
+
+/* sidebar upsell (Book a demo — the persistent enterprise nudge, Apollo's yellow pattern) */
+.upsell{background:linear-gradient(160deg,var(--teal-500),var(--teal-700));color:#eafffb;border-radius:var(--r-md);padding:14px;margin:0 14px 12px}
+.upsell h4{color:#fff;font-size:var(--fs-sm);font-weight:var(--w-bold);margin-bottom:4px}
+.upsell p{font-size:12px;line-height:16px;color:#c8fff6;margin-bottom:10px}
+
+/* sidebar activation progress widget (Apollo onboarding-hub pattern) */
+.actwidget{border:1px solid var(--line);border-radius:var(--r-md);padding:12px 13px;margin:0 14px 12px;background:var(--surface)}
+.actwidget .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.progress{height:6px;border-radius:var(--r-pill);background:var(--line);overflow:hidden}
+.progress > i{display:block;height:100%;background:var(--primary);border-radius:var(--r-pill)}
+
+/* ---------- Topbar (in-content) ---------- */
+.topbar{height:var(--header-h);background:var(--surface);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:16px;padding:0 24px;position:sticky;top:0;z-index:40}
+.searchbox{flex:1;max-width:520px;display:flex;align-items:center;gap:9px;background:var(--surface-2);
+  border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 12px;color:var(--ink-4);font-size:var(--fs-sm)}
+.content{padding:28px 32px;max-width:var(--maxw);margin:0 auto;width:100%}
+
+/* ---------- Stepper (build-study progress rail) ---------- */
+.stepper{display:flex;align-items:center;gap:0}
+.step{display:flex;align-items:center;gap:9px;color:var(--ink-4);font-size:var(--fs-sm);font-weight:var(--w-med)}
+.step .num{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;
+  justify-content:center;font-size:12px;font-weight:var(--w-bold);background:var(--surface)}
+.step.is-active{color:var(--ink)}
+.step.is-active .num{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.step.is-done{color:var(--ink-2)}
+.step.is-done .num{background:var(--teal-50);border-color:var(--primary);color:var(--primary-hover)}
+.step-line{width:44px;height:1.5px;background:var(--line);margin:0 12px}
+.step-line.is-done{background:var(--primary)}
+
+/* ---------- Misc ---------- */
+.divider{height:1px;background:var(--line);border:0;margin:var(--s6) 0}
+.row{display:flex;gap:var(--s4)}
+.between{display:flex;align-items:center;justify-content:space-between}
+.stack{display:flex;flex-direction:column}
+.grid{display:grid;gap:var(--s4)}
+.pill-meter{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r-pill);padding:6px 14px;font-weight:var(--w-semi);color:var(--ink);font-size:var(--fs-sm)}
+
+/* ---------- Breadcrumbs (topbar "you are here" for task flows) ---------- */
+.crumbs{display:flex;align-items:center;gap:9px;font-size:var(--fs-sm);color:var(--ink-3);font-weight:var(--w-med);flex-wrap:wrap}
+.crumbs a{color:var(--ink-3)}
+.crumbs a:hover{color:var(--ink);text-decoration:none}
+.crumbs .cur{color:var(--ink);font-weight:var(--w-semi)}
+.crumbs .sep{color:var(--ink-4)}
+
+/* ---------- Status dot (honest study status) ---------- */
+.sdot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}
+.badge .sdot{margin-right:1px}
+.badge-run{background:var(--blue-50);color:var(--blue-600)}
+.badge-fail{background:var(--danger-soft);color:var(--danger)}
+
+/* ---------- Segmented value bars (drivers / panels) ---------- */
+.seg{display:flex;flex-direction:column;gap:11px}
+.segrow{display:grid;grid-template-columns:1fr auto;gap:10px 12px;align-items:center}
+.segrow .lab{font-size:var(--fs-sm);color:var(--ink-2)}
+.segrow .val{font-size:var(--fs-sm);font-weight:var(--w-bold);color:var(--ink);font-variant-numeric:tabular-nums}
+.segrow .track{grid-column:1/3;height:8px;border-radius:var(--r-pill);background:var(--line);overflow:hidden}
+.segrow .track > i{display:block;height:100%;border-radius:var(--r-pill);background:linear-gradient(90deg,var(--teal-400),var(--teal-600))}
+
+/* ---------- Key/value grid (twin detail, account) ---------- */
+.kv{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;font-size:var(--fs-sm)}
+.kv dt{color:var(--ink-3)}
+.kv dd{margin:0;color:var(--ink);font-weight:var(--w-semi)}
+.taglist{display:flex;flex-wrap:wrap;gap:7px}
+.taglist .chip{cursor:default;pointer-events:none}
+
+/* ---------- Social-proof logo strip ---------- */
+.logostrip{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:center}
+.logostrip .lg{font-weight:var(--w-x);font-size:18px;letter-spacing:-.01em;color:var(--ink-4);opacity:.85}
+
+/* ---------- Tabs (account) ---------- */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.tabs a{padding:10px 14px;font-size:var(--fs-sm);font-weight:var(--w-semi);color:var(--ink-3);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs a:hover{color:var(--ink);text-decoration:none}
+.tabs a.on{color:var(--ink);border-bottom-color:var(--primary)}

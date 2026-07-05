@@ -1,0 +1,94 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BluePill — Explore twins</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="components.css">
+<style>
+  svg.ic{vertical-align:middle;flex:none}
+  /* filter bar */
+  .filterbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:18px}
+  .fchip{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:var(--r-pill);border:1.5px solid var(--line);
+    background:var(--surface);font-size:14px;font-weight:var(--w-semi);color:var(--ink-2);cursor:pointer;transition:.15s}
+  .fchip:hover{border-color:var(--teal-300)}
+  .fchip.on{border-color:var(--primary);background:var(--primary);color:var(--on-primary)}
+  .fcount{font-size:11px;font-weight:var(--w-bold);background:rgba(15,30,28,.07);border-radius:9px;padding:1px 7px;font-variant-numeric:tabular-nums}
+  .fchip.on .fcount{background:rgba(255,255,255,.22)}
+  /* context strip when a category is active */
+  .ctxstrip{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--teal-50);border:1px solid var(--teal-200);
+    border-radius:var(--r-md);padding:13px 16px;margin-bottom:18px}
+  .ctxstrip .micro{color:var(--teal-800)}
+  /* twin grid */
+  .twingrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .tcard{padding:17px;display:flex;flex-direction:column}
+  .tcard .top{display:flex;gap:12px;align-items:center}
+  .tcard .av{width:48px;height:48px;border-radius:13px;background:var(--teal-50);display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+  .tcard .top .h3{line-height:1.2}
+  .tline{margin:12px 0 10px;font-size:var(--fs-sm);color:var(--ink-2);line-height:20px;flex:1}
+  .tchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .tchips .chip{font-size:11px;pointer-events:none;background:var(--surface-2)}
+  .tfoot{display:flex;align-items:center;justify-content:space-between}
+  .viewp{font-size:13px;font-weight:var(--w-semi);color:var(--primary-hover);display:inline-flex;align-items:center;gap:4px}
+  .empty{grid-column:1/-1;text-align:center;color:var(--ink-4);border:1.5px dashed var(--line);border-radius:var(--r-md);padding:34px}
+  @media(max-width:820px){.twingrid{grid-template-columns:1fr 1fr}.ctxstrip{flex-direction:column;align-items:flex-start;gap:10px}}
+  @media(max-width:560px){.twingrid{grid-template-columns:1fr}}
+</style></head>
+<body>
+<div id="app"></div>
+<script src="data.js"></script><script src="shell.js"></script>
+<script>
+const CATS = BP.categories;
+let activeCat = 'all';
+(function(){ const ip=new URLSearchParams(location.search).get('cat');
+  if(ip){ const c=CATS.find(x=>x.key===ip||x.name===ip); if(c) activeCat=c.name; } })();
+
+const countIn = name => BP.twins.filter(t=>t.cat===name).length;
+
+function chipsHTML(){
+  const mk=(key,label,icon,count,on)=>`<button class="fchip ${on?'on':''}" onclick="setCat('${key.replace(/'/g,"\\'")}')">${icon?icon+' ':''}${label} <span class="fcount">${count}</span></button>`;
+  return mk('all','All twins','',BP.twins.length, activeCat==='all')
+    + CATS.map(c=>mk(c.name,c.name,c.icon,countIn(c.name),activeCat===c.name)).join('');
+}
+function ctxHTML(){
+  if(activeCat==='all') return '';
+  const c=CATS.find(x=>x.name===activeCat); if(!c) return '';
+  return `<div class="ctxstrip">
+    <div><span class="micro">${c.icon} ${c.name}</span>
+      <p class="hint" style="margin-top:3px">${c.blurb} · <b>${c.twins} twins</b> across ${c.archetypes.length} archetypes — meet ${countIn(c.name)} of them below.</p></div>
+    <a class="btn btn-secondary btn-sm" href="build.html?cat=${c.key}">Run a study on ${c.name} ${UI.ic('arrowRight',14)}</a>
+  </div>`;
+}
+function twinCard(t){
+  return `<a class="card card-hover tcard" href="twin.html?id=${t.id}" style="text-decoration:none">
+    <div class="top"><div class="av">${t.emoji}</div>
+      <div style="min-width:0"><div class="h3">${t.name}</div><div class="hint">${t.cat} · ${t.archetype}</div></div></div>
+    <p class="tline">${t.tagline}</p>
+    <div class="tchips">${t.values.slice(0,2).map(v=>`<span class="chip">${v}</span>`).join('')}</div>
+    <div class="tfoot"><span class="badge badge-teal">${t.age} · ${t.loc}</span><span class="viewp">View profile ${UI.ic('arrowRight',14)}</span></div>
+  </a>`;
+}
+function gridHTML(){
+  const list = activeCat==='all' ? BP.twins : BP.twins.filter(t=>t.cat===activeCat);
+  return list.length ? list.map(twinCard).join('') : `<div class="empty">No twins to show in this category yet.</div>`;
+}
+function render(){
+  const shown = activeCat==='all' ? BP.twins.length : countIn(activeCat);
+  const page = `<div class="content">
+    <div class="between" style="margin-bottom:16px">
+      <div><div class="micro">Explore twins</div><h1 class="h1" style="margin-top:6px">Meet your twins</h1>
+      <p class="muted" style="margin-top:6px">Browse the consumers behind every study — filter by category, then open any profile.</p></div>
+      <a class="btn btn-primary btn-lg" href="build.html">${UI.ic('plus',16)} New study</a>
+    </div>
+
+    <div class="filterbar">${chipsHTML()}</div>
+    ${ctxHTML()}
+    <div class="between" style="margin-bottom:12px"><span class="micro">${activeCat==='all'?'All twins':activeCat} · ${shown} shown</span>
+      <span class="hint">Click any card for the full profile</span></div>
+    <div class="twingrid">${gridHTML()}</div>
+
+    <div class="howto" style="margin-top:20px"><span class="dot">${UI.ic('info',13)}</span><div>Every twin is modeled on a real person in our 1,000-consumer study. Browsing is free — you only pay when you run a paid study, and your first study is on us.</div></div>
+  </div>`;
+  BPShell.mount({active:'explore', page});
+}
+function setCat(k){ activeCat=k; render(); }
+render();
+</script>
+</body></html>
